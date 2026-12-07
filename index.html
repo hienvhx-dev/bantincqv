@@ -502,26 +502,38 @@ function drawPoster(key,K){
  if(d){const p=d.split('/');rr(W-M-196,30,196,40,20,NV);tx('Tháng '+p[1]+'/'+p[2],W-M-98,58,22,'#F9CF52','800','center');tx('Tuần '+isoW(dv(d))+' · Lũy kế 01/'+p[1]+' - '+p[0]+'/'+p[1],W-M,94,15,NV,'600','right');tx('Cập nhật: '+d,W-M,116,14,'#5A4100','500','right')}
  /* KPI 5 mảng */
  const dp=k=>{const v=dlt(k,S,Q);return v==null?'':'  '+(v>=0?'▲':'▼')+Math.abs(v).toFixed(1).replace('.',',')};
- const KP=[['ds','Dsale · Điểm bán được CS',fmt(S.ptC)+'/'+fmt(S.act),'% Điểm bán '+pc(S.pP)+dp('pP'),S.pP,TH.ds,'GĐX thực hiện '+pc(S.pG)],
-  ['bc','Bán chéo · DT tháng',f1(S.thTr)+' trđ','% KH '+pc(S.bKH),S.bKH,TH.bc,'So cùng kỳ: '+pc(S.bCK)],
-  ['ol','Online · DT (trđ)',f1(S.odT)+'/'+f1(S.odK),'% KH '+pc(S.oDT),S.oDT,.25,'Livestream '+fmt(S.lsT)+'/'+fmt(S.lsK)],
-  ['ht','Hỗ trợ phát · sự vụ',fmt(S.htD)+'/'+fmt(S.htP),S.htP?'Đã hỗ trợ '+pc(S.htR):'Chưa phát sinh',S.htR,TH.ht,'Chưa hỗ trợ: '+fmt(S.htN)],
-  ['hd','Hoạt động bán · LLBH',fmt(S.nvA+S.gdxA)+'/'+fmt(S.nvkd+S.gdxH),'NVKD HĐ '+pc(S.hN),S.hN,.25,'NSBM BQ '+f2(S.ns)+' trđ/ng/tuần']];
- const kw=(CW-4*10)/5;let y=162;
- KP.forEach((k,i)=>{const a=M+i*(kw+10),ac=GR[k[0]][1];card(a,y,kw,186,'',ac);tx(cut(GR[k[0]][0].toUpperCase(),kw-30,13,'800'),a+16,y+30,13,ac,'800');tx(cut(k[1].split(' · ')[1],kw-30,15.5,'700'),a+16,y+52,15.5,NV,'700');
-  tx(cut(k[2],kw-28,k[2].length>9?25:30,'800'),a+16,y+96,k[2].length>9?25:30,NV,'800');tx(cut(k[3],kw-28,15,'700'),a+16,y+124,15,k[4]==null?T2:ccx(k[4],k[5]),'700');if(k[4]!=null)barC(a+16,y+136,kw-32,7,k[4],ccx(k[4],k[5]));
-  tx(cut(k[6],kw-28,12.5,'500'),a+16,y+168,12.5,T2,'500')});
- y+=206;
- /* bảng điều hành */
- const cols=[['pP','% Điểm bán'],['pG','% GĐX'],['thTr','DT BC trđ'],['bKH','% KH BC'],['oDT','% DT Online'],['hN','% NVKD HĐ'],['ns','NSBM']],nw=250,cw=(CW-40-nw)/cols.length,RH=50;
- const tb=card(M,y,CW,56+44+(rows.length+1)*RH+14,isC?'Bảng điều hành các đơn vị của CQV':'Bảng điều hành theo CQV',NV);let ty=tb+10;
- tx(isC?'Đơn vị':'CQV',M+20,ty+22,14,T2,'700');cols.forEach(([k,h],j)=>tx(h,M+20+nw+cw*(j+1)-10,ty+22,14,T2,'700','right'));ty+=34;
+ const KP=[['ds','Điểm bán được CS',fmt(S.ptC),'/'+fmt(S.act),'% Điểm bán '+pc(S.pP)+dp('pP'),S.pP,TH.ds,'GĐX thực hiện: '+pc(S.pG)],
+  ['bc','DT bán chéo tháng',f1(S.thTr),' trđ','% KH '+pc(S.bKH)+dp('bKH'),S.bKH,TH.bc,'So cùng kỳ: '+pc(S.bCK)],
+  ['ol','DT kênh online',f1(S.odT),'/'+fmt(S.odK)+' trđ','% KH '+pc(S.oDT)+dp('oDT'),S.oDT,.25,'Livestream: '+fmt(S.lsT)+'/'+fmt(S.lsK)],
+  ['ht','Sự vụ đã hỗ trợ',fmt(S.htD),'/'+fmt(S.htP),S.htP?'Tỉ lệ hỗ trợ '+pc(S.htR):'Chưa phát sinh',S.htR,TH.ht,'Chưa hỗ trợ: '+fmt(S.htN)],
+  ['hd','LLBH có HĐ bán',fmt(S.nvA+S.gdxA),'/'+fmt(S.nvkd+S.gdxH),'% NVKD HĐ '+pc(S.hN)+dp('hN'),S.hN,.25,'NSBM: '+f2(S.ns)+' trđ/ng/tuần']];
+ const kw=(CW-4*12)/5,KH=176;let y=164;
+ const fit=(t,mw,z,w,mn)=>{x.font=F(w,z);while(x.measureText(t).width>mw&&z>mn){z-=.5;x.font=F(w,z)}return z};
+ KP.forEach((k,i)=>{const a=M+i*(kw+12),ac=GR[k[0]][1],iw=kw-32;card(a,y,kw,KH,'',ac);
+  rr(a+16,y+18,8,8,4,ac);tx(cut(GR[k[0]][0].toUpperCase(),iw-14,12.5,'800'),a+30,y+27,12.5,ac,'800');
+  tx(cut(k[1],iw,15,'700'),a+16,y+50,15,NV,'700');
+  const z1=fit(k[2],iw*.62,32,'800',22),vw=tx(k[2],a+16,y+92,z1,NV,'800');tx(cut(k[3],iw-vw-4,15,'600'),a+18+vw,y+92,15,T2,'600');
+  tx(cut(k[4],iw,14.5,'700'),a+16,y+118,14.5,k[5]==null?T2:ccx(k[5],k[6]),'700');barC(a+16,y+128,iw,7,k[5]||0,ccx(k[5],k[6]));
+  x.fillStyle=LN;x.fillRect(a+16,y+144,iw,1);tx(cut(k[7],iw,12.5,'500'),a+16,y+162,12.5,T2,'500')});
+ y+=KH+20;
+ /* bảng điều hành – có dải nhóm dịch vụ như dashboard */
+ const GC=[['ds',[['pP','% Điểm bán'],['pG','% GĐX']]],['bc',[['thTr','DT (trđ)'],['bKH','% KH']]],['ol',[['oLB','% Leads'],['oDT','% DT']]],['ht',[['htR','% Hỗ trợ']]],['hd',[['hN','% NVKD HĐ'],['ns','NSBM']]]].filter(([g])=>!(isC&&g==='ht'));
+ const cols=[].concat(...GC.map(([g,c])=>c.map(z=>[...z,g]))),nw=isC?230:205,X0=M+16+nw,cw=(CW-32-nw)/cols.length,RH=48;
+ const tb=card(M,y,CW,56+12+30+34+(rows.length+1)*RH+12,isC?'Bảng điều hành các đơn vị của CQV':'Bảng điều hành theo CQV',NV);let ty=tb+12;
+ /* dải nhóm */
+ let j0=0;GC.forEach(([g,c])=>{const a=X0+cw*j0+2,w=cw*c.length-4;rr(a,ty,w,28,8,GR[g][1]);let lb=GR[g][0].toUpperCase(),z=fit(lb,w-12,13,'800',10);if(z<12){lb=lb.split(' ').slice(0,2).join(' ');z=fit(lb,w-12,13,'800',10)}tx(lb,a+w/2,ty+19,z,'#FFFFFF','800','center');j0+=c.length});
+ ty+=30;tx(isC?'Đơn vị':'CQV',M+24,ty+24,13.5,T2,'700');
+ cols.forEach(([k,h,g],j)=>{const z=fit(h,cw-10,13.5,'700',11);tx(h,X0+cw*(j+1)-10,ty+24,z,T2,'700','right')});
+ x.fillStyle=LN;x.fillRect(M+16,ty+34,CW-32,1);ty+=40;
+ const tone={ok:'rgba(46,154,102,.13)',wn:'rgba(232,145,45,.15)',bd:'rgba(217,83,79,.12)'};
  [...rows,Object.assign({},S,{cqv:isC?'Cộng CQV':'Toàn mạng',name:isC?'Cộng CQV':'Toàn mạng',tot:1})].forEach((o,i)=>{
-  if(o.tot)rr(M+8,ty,CW-16,RH-4,10,'#EAF0F8');else if(i%2==0)rr(M+8,ty,CW-16,RH-4,10,'#F7F9FC');
-  tx(cut(isC?o.name:o.cqv,nw-10,18,o.tot?'800':'700'),M+20,ty+30,18,o.tot?NV:TX,o.tot?'800':'700');
-  cols.forEach(([k],j)=>{const v=o[k],p=MT[k].ty==='p',c=p?cl(v,thr(k)):'',bx=M+20+nw+cw*j+6;if(c){rr(bx,ty+8,cw-12,RH-20,8,{ok:'rgba(46,154,102,.14)',wn:'rgba(232,145,45,.16)',bd:'rgba(217,83,79,.14)'}[c])}
-   tx(vf(k,v),M+20+nw+cw*(j+1)-10,ty+30,17,c?CX[c]:TX,'800','right')});ty+=RH});
- y=ty+24;
+  if(o.tot)rr(M+8,ty,CW-16,RH-4,10,'#E9F0F9');else if(i%2==0)rr(M+8,ty,CW-16,RH-4,10,'#F7F9FC');
+  tx(cut(isC?o.name:o.cqv,nw-14,17.5,'800'),M+24,ty+29,17.5,o.tot?NV:TX,o.tot?'800':'700');
+  cols.forEach(([k],j)=>{const v=o[k],p=MT[k].ty==='p',c=p?cl(v,thr(k)):'',bx=X0+cw*j+5;if(c)rr(bx,ty+7,cw-10,RH-18,8,tone[c]);
+   const t=k==='htR'&&!o.htP?'—':vf(k,v),z=fit(t,cw-20,16.5,'800',12);tx(t,X0+cw*(j+1)-12,ty+29,z,c?CX[c]:TX,'800','right')});ty+=RH});
+ /* vạch phân nhóm */
+ j0=0;GC.slice(0,-1).forEach(([g,c])=>{j0+=c.length;x.fillStyle='rgba(23,63,112,.08)';x.fillRect(X0+cw*j0-.5,tb+12+30,1,ty-(tb+12+30))});
+ y=ty+26;
  /* nhận định */
  const ab=isC?alerts(cq):[],lines=isC?[`${cq.n} đơn vị: ${pc(cq.pP)} điểm bán được CS (hạng ${(rankC('pP',cq.cqv)||['—'])[0]}/${D.C.length}); DT bán chéo ${f1(cq.thTr)} trđ, đạt ${pc(cq.bKH)} KH (hạng ${(rankC('bKH',cq.cqv)||['—'])[0]}/${D.C.length}).`,ab.length?'Cảnh báo: '+ab.map(a=>a[1]).join('; ')+'.':'Không có cảnh báo theo ngưỡng.',...(cq.note?['Lưu ý: '+cq.note]:[])]
   :[`Dsale (% điểm bán) dẫn đầu: ${D.C.filter(o=>o.pP!=null).sort((a,b)=>b.pP-a.pP).slice(0,2).map(o=>o.cqv+' ('+pc(o.pP)+')').join(', ')}; thấp nhất: ${D.C.filter(o=>o.pP!=null).sort((a,b)=>a.pP-b.pP).slice(0,2).map(o=>o.cqv+' ('+pc(o.pP)+')').join(', ')}.`,`Bán chéo đạt ${pc(S.bKH)} KH DT tháng, ${D.C.filter(o=>o.bKH<TH.bc).length}/${D.C.length} CQV dưới ngưỡng ${pc(TH.bc)}.`,`${S.zOl} đơn vị chưa triển khai online; ${S.zDs} đơn vị chưa phát sinh Dsale; còn ${fmt(S.htN)} sự vụ hỗ trợ phát chưa xử lý.`];
