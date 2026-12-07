@@ -245,9 +245,10 @@ function parse(wb){
  (ht||[]).forEach(r=>{if(typeof r[0]!=='number'||!String(r[1]).trim())return;HT[String(r[1]).trim()]={htU:num(r[2]),htP:num(r[3]),htD:num(r[4]),htN:num(r[5])}});
  /* Tổng quan CQV: ngưỡng + ghi chú + đối soát */
  const tq=S(k=>k.startsWith('tongquan'),'Tổng quan CQV'),SUM={},NOTE={};
+ let cNo=22;(tq||[]).slice(0,10).forEach(r=>r.forEach((v,j)=>{if(norm(v)==='luuy')cNo=j}));
  (tq||[]).forEach(r=>{const a=norm(r[0]);if(!a)return;
   if(/^dsale/.test(a)&&typeof r[2]==='number')th.ds=r[2];else if(/^bancheo/.test(a)&&typeof r[2]==='number')th.bc=r[2];else if(/^hotro/.test(a)&&typeof r[2]==='number')th.ht=r[2];
-  else if(typeof r[1]==='number'&&!/^tong/.test(a)){SUM[String(r[0]).trim()]=r;if(String(r[22]||'').trim())NOTE[String(r[0]).trim()]=String(r[22]).trim()}});
+  else if(typeof r[1]==='number'&&!/^tong/.test(a)){SUM[String(r[0]).trim()]=r;if(typeof r[cNo]==='string'&&r[cNo].trim())NOTE[String(r[0]).trim()]=r[cNo].trim()}});
  /* CQV */
  const names=[...new Set(L.map(u=>u.cqv).filter(Boolean).concat(Object.keys(HT)))].sort(vn);
  const C=names.map(c=>{const us=L.filter(u=>u.cqv===c),o=agg(us,HT[c]||{});o.cqv=c;o.units=us;o.note=NOTE[c]||'';return o});
@@ -281,7 +282,7 @@ $('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   CURX={file:f.name,date:dt,month:dt.slice(6)+'-'+dt.slice(3,5)};$('#mon').add(new Option('Tháng '+dt.slice(3)+' (file máy)','up'),0);$('#mon').value='up';PREV=findPrev(CURX);use(d);setHead();render();
   dlg('Kiểm tra file nguồn',`<ul class="ins" style="margin:0"><li class="ok">Đọc thành công <b>${d.L.length}</b> BĐT/TT/TP thuộc <b>${d.C.length}</b> CQV; ngày dữ liệu <b>${dt}</b>${m?'':' (tên file chưa có ngày YYYY-MM-DD, tạm lấy ngày hôm nay)'}.</li>
   <li>Ngưỡng cảnh báo: Dsale <b>${pc(TH.ds)}</b> · Bán chéo <b>${pc(TH.bc)}</b> · Hỗ trợ phát <b>${pc(TH.ht)}</b>.</li>
-  <li class="${d.W.length?'wn':'ok'}">${d.W.length?'Có <b>'+d.W.length+'</b> điểm chênh lệch / thiếu dữ liệu giữa các sheet (xem trang Nhận định).':'Không có chênh lệch đối soát giữa các sheet.'}</li></ul>`);
+  <li class="${d.W.length?'wn':'ok'}">${d.W.length?'Có <b>'+d.W.length+'</b> điểm chênh lệch / thiếu dữ liệu giữa các sheet: <br>'+d.W.slice(0,8).map(esc).join('<br>')+(d.W.length>8?'<br>…':''):'Không có chênh lệch đối soát giữa các sheet.'}</li></ul>`);
   toast('Đã đọc file: '+d.L.length+' đơn vị',1)}catch(x){toast('Tải thất bại: '+x.message,0)}e.target.value=''};
 
 /* ================== THÀNH PHẦN GIAO DIỆN ================== */
@@ -445,10 +446,8 @@ function render(){const A=$('#app');
    `<li>Triển khai online: DT ${f1(Tt.odT)}/${f1(Tt.odK)} trđ (${pc(Tt.oDT)}); <b>${Tt.zOl}</b>/${Tt.n} đơn vị chưa có kết quả.</li>`,
    Tt.htN?`<li>Hỗ trợ phát: còn <b>${fmt(Tt.htN)}</b> sự vụ chưa hỗ trợ (${D.C.filter(o=>o.htN).map(o=>esc(o.cqv)).join(', ')}).</li>`:'',
    `<li>Hoạt động bán: ${pc(Tt.hN)} NVKD và ${pc(Tt.hG)} GĐX có hoạt động bán trên CRM.</li>`]),'',AC.rd,'warn')}</div>
-  <div class="full">${C('Đánh giá theo từng CQV',`<div class="wrap"><table><thead><tr><th class="l">CQV</th><th class="l">Điểm mạnh (hạng cao nhất)</th><th class="l">Cảnh báo theo ngưỡng</th><th class="l">Lưu ý trong file nguồn</th></tr></thead><tbody>${ALL.map(({o,a})=>{const st=Object.keys(MT).filter(k=>!['avg','ns','thTr'].includes(k)).map(k=>[k,rankC(k,o.cqv)]).filter(x=>x[1]&&x[1][0]===1).map(x=>MT[x[0]].s);return`<tr class="q" onclick="openC('${esc(o.cqv)}')"><td class="l"><b>${esc(o.cqv)}</b><br><small class="muted">${o.n} đơn vị</small></td><td class="l" style="white-space:normal">${st.length?st.map(s=>`<span class="tag ok">Dẫn đầu ${s}</span>`).join(''):'<span class="muted">—</span>'}</td><td class="l" style="white-space:normal">${tags(a)}</td><td class="l muted" style="white-space:normal">${esc(o.note)||'—'}</td></tr>`}).join('')}</tbody></table></div>`,'',AC.nv,'user')}</div>
-  ${PREV?`<div class="r5">${C('CQV tăng % điểm bán so với kỳ trước',Lu(D.C.map(o=>({o,v:dlt('pP',o,pC(o.cqv))})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).map(x=>`<li class="ok"><b>${esc(x.o.cqv)}</b>: ${pc(pC(x.o.cqv).pP)} → ${pc(x.o.pP)} (${chip(x.v,' đ%')})</li>`)),'',AC.gr,'up')}${C('CQV giảm % điểm bán so với kỳ trước',Lu(D.C.map(o=>({o,v:dlt('pP',o,pC(o.cqv))})).filter(x=>x.v<0).sort((a,b)=>a.v-b.v).map(x=>`<li class="bd"><b>${esc(x.o.cqv)}</b>: ${pc(pC(x.o.cqv).pP)} → ${pc(x.o.pP)} (${chip(x.v,' đ%')})</li>`)),'',AC.rd,'down')}</div>`:''}
-  <div class="full">${C('Định hướng hành động',Lu(actions(Tt).map(t=>`<li>${t}</li>`)),'',AC.bl,'bulb')}</div>
-  <div class="full">${C(`Kiểm tra đối soát file nguồn (${D.W.length})`,D.W.length?`<p class="muted" style="margin-top:0">Bản tin tính lại toàn bộ chỉ tiêu từ các sheet chi tiết (ghép theo mã đơn vị). Các điểm dưới đây là chênh lệch giữa sheet Tổng quan CQV và số liệu chi tiết, hoặc dữ liệu thiếu/bất thường.</p><div class="scr" style="max-height:360px">${Lu(D.W.map(w=>`<li>${esc(w)}</li>`))}</div>`:'<p class="ok">Không có chênh lệch giữa các sheet.</p>','',AC.or,'check')}</div>`;
+  <div class="full">${C('Đánh giá theo từng CQV',`<div class="wrap"><table><thead><tr><th class="l">CQV</th><th class="l">Điểm mạnh (hạng cao nhất)</th><th class="l">Cảnh báo theo ngưỡng</th><th class="l">Lưu ý trong file nguồn</th></tr></thead><tbody>${ALL.map(({o,a})=>{const st=Object.keys(MT).filter(k=>!['avg','ns','thTr','pB'].includes(k)).map(k=>[k,rankC(k,o.cqv)]).filter(x=>x[1]&&x[1][0]===1).map(x=>MT[x[0]].s);return`<tr class="q" onclick="openC('${esc(o.cqv)}')"><td class="l"><b>${esc(o.cqv)}</b><br><small class="muted">${o.n} đơn vị</small></td><td class="l" style="white-space:normal">${st.length?st.map(s=>`<span class="tag ok">Dẫn đầu ${s}</span>`).join(''):'<span class="muted">—</span>'}</td><td class="l" style="white-space:normal">${tags(a)}</td><td class="l muted" style="white-space:normal">${esc(o.note)||'—'}</td></tr>`}).join('')}</tbody></table></div>`,'',AC.nv,'user')}</div>
+  <div class="full">${C('Định hướng hành động',Lu(actions(Tt).map(t=>`<li>${t}</li>`)),'',AC.bl,'bulb')}</div>`;
  A.innerHTML=`<div class="pg" data-p="all">${noteB}</div>`+P('tong-quan','',ovPage)+P('cqv','',cqPage)+P('dsale','Dsale – chăm sóc điểm bán',dsPage)+P('ban-cheo','Bán chéo',bcPage)+P('online','Triển khai kênh online',olPage)+P('ho-tro','Hỗ trợ phát',htPage)+P('hd-ban','Hoạt động bán – năng suất LLBH',hdPage)+P('xep-hang','Xếp hạng',rkPage)+P('nhan-dinh','Nhận định điều hành',ndPage);
  $('#bell').textContent=ALL.filter(x=>x.a.some(y=>y[0]==='bd')).length||'';show()}
 function actions(t){const a=[],lowB=D.C.filter(o=>o.pP!=null&&o.pP<TH.ds),lowC=D.C.filter(o=>o.bKH!=null&&o.bKH<TH.bc);
