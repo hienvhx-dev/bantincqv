@@ -89,6 +89,7 @@ td{padding:8px;border-bottom:1px solid #EDF1F6;text-align:right;font-variant-num
 th.l,td.l{text-align:left}th.s{cursor:pointer}th.s:hover{color:var(--deep)}
 tr.gh th{text-align:center;color:#fff;font-weight:700;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase;border-bottom:0;padding:6px}
 tr.gh th.g0{background:transparent}
+.sct table{font-size:13px}.sct th{white-space:nowrap;padding:7px 6px;vertical-align:bottom}@media(max-width:1300px){.sct th{white-space:normal;line-height:1.25}}.sct td{padding:8px 6px}.sct td:last-child,.sct th:last-child{text-align:center;padding-right:10px}.sct .tag.cnt{min-width:44px;text-align:center;margin:0}tr.gh th{white-space:nowrap}
 tr.q{cursor:pointer}tr.q:hover{background:#F5F8FC}tr.tot td{background:#F2F6FB;font-weight:800;border-top:2px solid var(--line)}
 td.h-ok{background:rgba(46,154,102,.11);color:#1D7A4C;font-weight:700}td.h-wn{background:rgba(232,145,45,.13);color:#A85F0E;font-weight:700}td.h-bd{background:rgba(217,83,79,.11);color:#B23A36;font-weight:700}
 td.gs{border-left:2px solid #fff}
@@ -329,9 +330,9 @@ function score(rows,lv,sk,tot){/* lv: c = CQV, u = đơn vị */
  const cols=SCC.map(([g,ks])=>[g,ks.filter(k=>!(lv==='u'&&MT[k].cq))]).filter(([g,ks])=>ks.length),S=PS[sk];
  if(S.k)rows=[...rows].sort((a,b)=>{const x=a[S.k],y=b[S.k];return(typeof x==='string'?vn(x,y):((x??-1e9)-(y??-1e9)))*S.d});
  const nm=lv==='c'?'cqv':'name',th1=(h,k,cls)=>`<th class="s ${cls||''}" onclick="srt('${sk}','${k}')">${h}${S.k===k?(S.d<0?' ▼':' ▲'):''}</th>`;
- const row=(o,i,t)=>`<tr class="${t?'tot':'q'}" ${t?'':lv==='c'?`onclick="openC('${esc(o.cqv)}')"`:`onclick="openU(${o.code})"`}><td class="l">${t?'':i+1}</td><td class="l"><b>${esc(t?t:o[nm])}</b>${lv==='u'&&!t?`<br><small class="muted">${esc(o.cqv||'')}</small>`:''}</td>${lv==='c'?`<td>${t?o.n:o.n}</td>`:''}${cols.map(([g,ks])=>ks.map((k,j)=>hc(k,o,j?'':'gs')).join('')).join('')}<td class="l">${t?'':(()=>{const a=alerts(o,lv==='u');return a.length?`<span class="tag ${a.some(x=>x[0]==='bd')?'bd':'wn'}">${a.length} cảnh báo</span>`:'<span class="tag ok">Đạt</span>'})()}</td></tr>`;
- return`<div class="wrap"><table><thead><tr class="gh"><th class="g0" colspan="${lv==='c'?3:2}"></th>${cols.map(([g,ks])=>`<th colspan="${ks.length}" style="background:${GR[g][1]}">${GR[g][0]}</th>`).join('')}<th class="g0"></th></tr>
- <tr><th class="l">#</th>${th1(lv==='c'?'CQV':'Đơn vị',nm,'l')}${lv==='c'?th1('Số BĐT','n'):''}${cols.map(([g,ks])=>ks.map(k=>th1(MT[k].s,k)).join('')).join('')}<th class="l">Đánh giá</th></tr></thead>
+ const row=(o,i,t)=>`<tr class="${t?'tot':'q'}" ${t?'':lv==='c'?`onclick="openC('${esc(o.cqv)}')"`:`onclick="openU(${o.code})"`}><td class="l">${t?'':i+1}</td><td class="l"><b>${esc(t?t:o[nm])}</b>${lv==='u'&&!t?`<br><small class="muted">${esc(o.cqv||'')}</small>`:''}</td>${lv==='c'?`<td>${t?o.n:o.n}</td>`:''}${cols.map(([g,ks])=>ks.map((k,j)=>hc(k,o,j?'':'gs')).join('')).join('')}<td class="l">${t?'':(()=>{const a=alerts(o,lv==='u');return a.length?`<span class="tag ${a.some(x=>x[0]==='bd')?'bd':'wn'} cnt" title="${esc(a.map(x=>x[1]).join('\n'))}">⚠ ${a.length}</span>`:'<span class="tag ok cnt">✓ Đạt</span>'})()}</td></tr>`;
+ return`<div class="wrap sct"><table><thead><tr class="gh"><th class="g0" colspan="${lv==='c'?3:2}"></th>${cols.map(([g,ks])=>`<th colspan="${ks.length}" style="background:${GR[g][1]}">${GR[g][0]}</th>`).join('')}<th class="g0"></th></tr>
+ <tr><th class="l">#</th>${th1(lv==='c'?'CQV':'Đơn vị',nm,'l')}${lv==='c'?th1('Số BĐT','n'):''}${cols.map(([g,ks])=>ks.map(k=>th1(MT[k].s,k)).join('')).join('')}<th>Cảnh báo</th></tr></thead>
  <tbody>${rows.map((o,i)=>row(o,i)).join('')}${tot?row(tot,0,tot.lbl):''}</tbody></table></div>`}
 function srt(sk,k){const S=PS[sk];S.d=S.k===k?-S.d:-1;S.k=k;render()}
 
