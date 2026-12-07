@@ -25,10 +25,10 @@ header.bn:after{content:"";position:absolute;right:-60px;top:-80px;width:340px;h
 .tt{border-left:1px solid var(--line);padding-left:24px;margin-right:30px}
 h1{margin:0;font-size:32px;font-weight:800;color:var(--hd);line-height:1.1;letter-spacing:.3px;white-space:nowrap}
 h1 span{color:#2878B9}.sub2{font-size:14px;font-weight:700;color:var(--hd);margin-top:5px;white-space:nowrap;opacity:.85;letter-spacing:.2px}
-.mb2{border-left:1px solid var(--line);padding:2px 28px;min-width:200px;display:flex;flex-direction:column;gap:6px;justify-content:center}
-.tt+.mb2{margin-left:auto}.mb2:last-child{padding-right:0}.mrow{display:flex;align-items:center;gap:9px}.mrow.s{font-size:13px;color:var(--tx2)}
-.hi{width:19px;height:19px;flex:none;color:#2878B9}
-select.hs,b.hs{border:0;background:transparent;padding:0;font-weight:700;font-size:17px;color:var(--hd);-webkit-appearance:none;appearance:none;cursor:pointer;outline:none;max-width:220px}
+.mb2{border-left:1px solid var(--line);padding:2px 20px;display:flex;flex-direction:column;gap:3px;justify-content:center}
+.tt+.mb2{margin-left:auto}.mb2+.mb2{min-width:150px}.mb2:last-child{padding-right:0}.mrow{display:flex;align-items:center;gap:7px;white-space:nowrap}.mrow.s{font-size:12px;color:var(--tx2)}
+.hi{width:15px;height:15px;flex:none;color:#2878B9}.mrow.s .hi{width:13px;height:13px;color:#8A97A8}
+select.hs,b.hs{border:0;background:transparent;padding:0;font-weight:700;font-size:15px;color:var(--hd);-webkit-appearance:none;appearance:none;cursor:pointer;outline:none;max-width:190px}
 
 /* Tabs */
 #tabs{position:sticky;top:0;z-index:10;background:linear-gradient(90deg,#F4B41E 0%,#F8C93F 45%,#F9CF52 70%,#F4B41E 100%);box-shadow:0 2px 10px rgba(150,100,0,.18),inset 0 -1px 0 rgba(23,63,112,.12)}
@@ -210,7 +210,7 @@ function calc(o){const r=(a,b)=>o[b]>0?o[a]/o[b]:null;
  o.pB=r('bdxC','bdx');o.pP=r('ptC','act');o.pG=r('gdxC','gdx');o.avg=o.gdxC?o.ptC/o.gdxC:null;
  o.bNV=r('thNV','khNV');o.bCO=r('thCO','khCO');o.bKH=r('thDT','khDT');o.bCK=r('thDT','ckDT');o.thTr=(o.thDT||0)/1e6;o.crm=r('thCRM','thDT');
  o.oLS=r('lsT','lsK');o.oLB=r('lbT','lbK');o.oLN=r('lnT','lnK');o.oDT=r('odT','odK');
- o.hN=r('nvA','nvkd');o.hG=r('gdxA','gdxH');o.ns=o.nsN?o.nsS/o.nsN:null;o.htR=o.htP>0?o.htD/o.htP:null;return o}
+ o.hN=r('nvA','nvkd');o.hG=r('gdxA','gdxH');o.ns=o.nsN>0?o.nsS/o.nsN:(o.nsR??null);o.htR=o.htP>0?o.htD/o.htP:null;return o}
 function agg(us,ex){const o={};KS.forEach(k=>o[k]=us.reduce((s,u)=>s+(u[k]||0),0));Object.assign(o,ex||{});
  o.n=us.length;o.zDs=us.filter(u=>u.zDs).length;o.zOl=us.filter(u=>u.zOl).length;o.zBc=us.filter(u=>u.has.bc&&!u.thCO).length;return calc(o)}
 function parse(wb){
@@ -234,7 +234,7 @@ function parse(wb){
  /* Hoạt động bán */
  const hd=S(k=>k.startsWith('hoatdongban'),'Hoạt động bán');
  (hd||[]).forEach(r=>{if(!isC(r[2]))return;const u=get(cd(r[2]),String(r[1]).trim(),String(r[3]).trim());u.has.hd=1;u.src.hd=String(r[1]).trim();
-  Object.assign(u,{nvkd:num(r[4]),gdxH:num(r[5]),nvA:num(r[6]),gdxA:num(r[7]),nsS:num(r[8]),nsN:1})});
+  Object.assign(u,{nvkd:num(r[4]),gdxH:num(r[5]),nvA:num(r[6]),gdxA:num(r[7]),nsR:num(r[8]),nsS:num(r[8])*(num(r[4])+num(r[5])),nsN:num(r[4])+num(r[5])})});
  const L=Object.values(U).map(u=>{u.name=short(u.full);u.zDs=u.has.ds&&!u.ptC&&!u.bdxC&&!u.gdxC;u.zOl=u.has.ol&&!(u.lsT+u.lbT+u.lnT+u.odT);KS.forEach(k=>u[k]=u[k]||0);return calc(u)}).sort((a,b)=>vn(a.name,b.name));
  /* Hỗ trợ phát (theo CQV) */
  const HT={},ht=S(k=>k.startsWith('hotrophat'),'Hỗ trợ phát');
@@ -274,7 +274,7 @@ function pick(){const x=MAN[+$('#mon').value];if(x)loadFile(x).catch(e=>{D=null;
 $('#mon').onchange=pick;
 $('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const d=parse(XLSX.read(await f.arrayBuffer(),{dense:true})),m=f.name.match(/(\d{4})-(\d{2})-(\d{2})/),dt=m?`${m[3]}/${m[2]}/${m[1]}`:new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
-  CURX={file:f.name,date:dt,month:dt.slice(6)+'-'+dt.slice(3,5)};$('#mon').add(new Option('Tháng '+dt.slice(3)+' · file trên máy','up'),0);$('#mon').value='up';PREV=findPrev(CURX);use(d);setHead();render();
+  CURX={file:f.name,date:dt,month:dt.slice(6)+'-'+dt.slice(3,5)};$('#mon').add(new Option('Tháng '+dt.slice(3)+' (file máy)','up'),0);$('#mon').value='up';PREV=findPrev(CURX);use(d);setHead();render();
   dlg('Kiểm tra file nguồn',`<ul class="ins" style="margin:0"><li class="ok">Đọc thành công <b>${d.L.length}</b> BĐT/TT/TP thuộc <b>${d.C.length}</b> CQV; ngày dữ liệu <b>${dt}</b>${m?'':' (tên file chưa có ngày YYYY-MM-DD, tạm lấy ngày hôm nay)'}.</li>
   <li>Ngưỡng cảnh báo: Dsale <b>${pc(TH.ds)}</b> · Bán chéo <b>${pc(TH.bc)}</b> · Hỗ trợ phát <b>${pc(TH.ht)}</b>.</li>
   <li class="${d.W.length?'wn':'ok'}">${d.W.length?'Có <b>'+d.W.length+'</b> điểm chênh lệch / thiếu dữ liệu giữa các sheet (xem trang Nhận định).':'Không có chênh lệch đối soát giữa các sheet.'}</li></ul>`);
@@ -414,7 +414,7 @@ function render(){const A=$('#app');
   +`<div class="r5">${C('Sự vụ hỗ trợ phát theo CQV',D.C.slice().sort((a,b)=>b.htP-a.htP).map(o=>{const mx=Math.max(1,...D.C.map(x=>x.htP));return`<div class="hb" style="grid-template-columns:150px 1fr 150px"><b style="color:var(--hd)">${esc(o.cqv)}</b><div class="bar" style="height:14px;display:flex"><i style="width:${o.htD/mx*100}%;background:#E8912D;border-radius:0"></i><i style="width:${o.htN/mx*100}%;background:#D9534F;border-radius:0"></i></div><b>${fmt(o.htD)}/${fmt(o.htP)} <small class="${cl(o.htR,TH.ht)}">${o.htP?pc(o.htR):'chưa PS'}</small></b></div>`}).join('')+'<div class="lgd" style="margin-top:10px"><span><i style="background:#E8912D"></i>Đã hỗ trợ</span><span><i style="background:#D9534F"></i>Chưa hỗ trợ</span></div>','',GR.ht[1],'bars')}${C('Kết quả hỗ trợ phát theo CQV',cqT('ht',Tt),'<button onclick="xlHT()">Xuất Excel</button>',GR.ht[1],'grid')}</div>`;
  /* ---------- HOẠT ĐỘNG BÁN ---------- */
  const nsTop=[...D.L].filter(u=>u.has.hd).sort((a,b)=>b.ns-a.ns);
- const hdPage=k4([[GR.hd[1],'people','NVKD có HĐ bán trên CRM',fmt(Tt.nvA)+' / '+fmt(Tt.nvkd),`Tỷ lệ <b class="${cl(Tt.hN)}">${pc(Tt.hN)}</b> ${dch('hN',Tt,Q)}`],[GR.hd[1],'user','GĐX có HĐ bán trên CRM',fmt(Tt.gdxA)+' / '+fmt(Tt.gdxH),`Tỷ lệ <b class="${cl(Tt.hG)}">${pc(Tt.hG)}</b> ${dch('hG',Tt,Q)}`],[GR.hd[1],'trend','NSBM BQ đơn vị',f2(Tt.ns),'trđ/người/tuần (BQ các đơn vị)'],['#F2C75C','trophy','NSBM cao nhất',esc(nsTop[0]?nsTop[0].name:'—'),nsTop[0]?f2(nsTop[0].ns)+' trđ/người/tuần':'']])
+ const hdPage=k4([[GR.hd[1],'people','NVKD có HĐ bán trên CRM',fmt(Tt.nvA)+' / '+fmt(Tt.nvkd),`Tỷ lệ <b class="${cl(Tt.hN)}">${pc(Tt.hN)}</b> ${dch('hN',Tt,Q)}`],[GR.hd[1],'user','GĐX có HĐ bán trên CRM',fmt(Tt.gdxA)+' / '+fmt(Tt.gdxH),`Tỷ lệ <b class="${cl(Tt.hG)}">${pc(Tt.hG)}</b> ${dch('hG',Tt,Q)}`],[GR.hd[1],'trend','NSBM bình quân',f2(Tt.ns),'trđ/người/tuần = DTBM / tổng LLBH'],['#F2C75C','trophy','NSBM cao nhất',esc(nsTop[0]?nsTop[0].name:'—'),nsTop[0]?f2(nsTop[0].ns)+' trđ/người/tuần':'']])
   +`<div class="r5">${C('So sánh CQV – lực lượng có hoạt động bán',mbars([...D.C].sort((a,b)=>b.hN-a.hN),['hN','hG'],o=>o.cqv,['#173F70','#2878B9'])+`<div class="fq" style="margin-top:8px"><b style="color:var(--hd)">NSBM BQ theo CQV (trđ/người/tuần)</b>${[...D.C].sort((a,b)=>b.ns-a.ns).map(o=>{const mx=Math.max(...D.C.map(x=>x.ns||0))||1;return`<div class="hb"><span>${esc(o.cqv)}</span>${bar(o.ns/mx,0,'#F2C75C')}<b>${f2(o.ns)}</b></div>`}).join('')}</div>`,'',GR.hd[1],'bars')}
   ${C('Top 10 đơn vị NSBM cao nhất',T(['#','Đơn vị','CQV','LLBH','NSBM'],nsTop.slice(0,10).map((u,i)=>`<tr class="q" onclick="openU(${u.code})"><td>${md(i)}</td><td class="l"><b>${esc(u.name)}</b></td><td class="l">${esc(u.cqv)}</td><td>${fmt(u.nvkd+u.gdxH)}</td><td><b>${f2(u.ns)}</b></td></tr>`)),lk('xep-hang','Xếp hạng →'),AC.gr,'trophy')}</div>
   <div class="full">${C('Hoạt động bán theo CQV',cqT('hd',Tt),'',GR.hd[1],'grid')}</div><div class="card full">${uTools('hd')}<div id="ut-hd">${uT('hd')}</div></div>`;
@@ -560,6 +560,6 @@ function openPoster(def){if(!D){toast('Chưa có dữ liệu để tạo poster'
 
 /* ================== KHỞI ĐỘNG ================== */
 (async()=>{try{MAN=await (await fetch('manifest.json?t='+Date.now())).json()}catch(_){MAN=window.__MAN||[]}
- MAN.forEach((x,i)=>$('#mon').add(new Option('Tháng '+x.month.slice(5)+'/'+x.month.slice(0,4)+(MAN.filter(y=>y.month===x.month).length>1?' · đến '+x.date.slice(0,5):''),String(i))));
+ MAN.forEach((x,i)=>$('#mon').add(new Option((MAN.findIndex(y=>y.month===x.month)===i?'Tháng ':'Tuần '+isoW(dv(x.date))+' · ')+x.month.slice(5)+'/'+x.month.slice(0,4),String(i))));
  if(!MAN.length){$('#mon').add(new Option('Chưa có kỳ báo cáo',''));render();return}pick()})();
 </script></body></html>
