@@ -233,8 +233,11 @@ function parse(wb){
   Object.assign(u,{lsT:num(r[3]),lsK:num(r[4]),lbT:num(r[6]),lbK:num(r[7]),lnT:num(r[9]),lnK:num(r[10]),odT:num(r[12]),odK:num(r[13])})});
  /* Hoạt động bán */
  const hd=S(k=>k.startsWith('hoatdongban'),'Hoạt động bán');
+ /* dò cột theo tiêu đề: "Tổng DTBM" (nếu có) và "NSBM" */
+ let cDT=-1,cNS=8;(hd||[]).slice(0,8).forEach(r=>r.forEach((v,j)=>{const h=norm(v);if(!h)return;if(h.includes('nsbm'))cNS=j;else if(h.includes('dtbm'))cDT=j}));
  (hd||[]).forEach(r=>{if(!isC(r[2]))return;const u=get(cd(r[2]),String(r[1]).trim(),String(r[3]).trim());u.has.hd=1;u.src.hd=String(r[1]).trim();
-  Object.assign(u,{nvkd:num(r[4]),gdxH:num(r[5]),nvA:num(r[6]),gdxA:num(r[7]),nsR:num(r[8]),nsS:num(r[8])*(num(r[4])+num(r[5])),nsN:num(r[4])+num(r[5])})});
+  const ll=num(r[4])+num(r[5]),ns=num(r[cNS]);
+  Object.assign(u,{nvkd:num(r[4]),gdxH:num(r[5]),nvA:num(r[6]),gdxA:num(r[7]),nsR:ns,nsS:cDT>=0?num(r[cDT]):ns*ll,nsN:ll})});
  const L=Object.values(U).map(u=>{u.name=short(u.full);u.zDs=u.has.ds&&!u.ptC&&!u.bdxC&&!u.gdxC;u.zOl=u.has.ol&&!(u.lsT+u.lbT+u.lnT+u.odT);KS.forEach(k=>u[k]=u[k]||0);return calc(u)}).sort((a,b)=>vn(a.name,b.name));
  /* Hỗ trợ phát (theo CQV) */
  const HT={},ht=S(k=>k.startsWith('hotrophat'),'Hỗ trợ phát');
@@ -354,9 +357,9 @@ const COLS={
  ds:[['Số BĐX','bdx'],['BĐX CS','bdxC'],['% BĐX','pB','m'],['Điểm HĐ','act'],['Điểm CS','ptC'],['% Điểm bán','pP','m'],['GĐX/TNBH','gdx'],['GĐX TH','gdxC'],['% GĐX','pG','m'],['BQ điểm/NV','avg','m']],
  bc:[['LLBH KH','khNV'],['LLBH TH','thNV'],['% LLBH','bNV','m'],['Cơ hội KH','khCO'],['Cơ hội thắng','thCO'],['% Cơ hội','bCO','m'],['DT CK (trđ)','ckDT','tr'],['DT KH (trđ)','khDT','tr'],['DT CRM (trđ)','thCRM','tr'],['DT PayPost (trđ)','thPP','tr'],['DT TH (trđ)','thDT','tr'],['% KH','bKH','m'],['% CK','bCK','m']],
  ol:[['Livestream','lsT','fr','lsK'],['% LS','oLS','m'],['BĐX Leads','lbT','fr','lbK'],['% BĐX','oLB','m'],['NV Leads','lnT','fr','lnK'],['% NV','oLN','m'],['DT (trđ)','odT','fr1','odK'],['% DT','oDT','m']],
- hd:[['NVKD (HRM)','nvkd'],['NVKD có HĐ','nvA'],['% NVKD','hN','m'],['GĐX (HRM)','gdxH'],['GĐX có HĐ','gdxA'],['% GĐX','hG','m'],['NSBM','ns','m']],
+ hd:[['NVKD (HRM)','nvkd'],['NVKD có HĐ','nvA'],['% NVKD','hN','m'],['GĐX (HRM)','gdxH'],['GĐX có HĐ','gdxA'],['% GĐX','hG','m'],['Tổng DTBM (trđ)','nsS','f1'],['NSBM','ns','m']],
  ht:[['Số đơn vị phụ trách','htU'],['Sự vụ phát sinh','htP'],['Đã hỗ trợ','htD'],['Chưa hỗ trợ','htN'],['Tỉ lệ hỗ trợ','htR','m']]};
-const cell=(c,o)=>{const [h,k,ty,k2]=c;return ty==='m'?hc(k,o):ty==='tr'?`<td>${tr(o[k])}</td>`:ty==='fr'?`<td>${fmt(o[k])}<small class="muted"> / ${fmt(o[k2])}</small></td>`:ty==='fr1'?`<td>${f1(o[k])}<small class="muted"> / ${f1(o[k2])}</small></td>`:`<td>${fmt(o[k])}</td>`};
+const cell=(c,o)=>{const [h,k,ty,k2]=c;return ty==='m'?hc(k,o):ty==='tr'?`<td>${tr(o[k])}</td>`:ty==='fr'?`<td>${fmt(o[k])}<small class="muted"> / ${fmt(o[k2])}</small></td>`:ty==='f1'?`<td>${f1(o[k])}</td>`:ty==='fr1'?`<td>${f1(o[k])}<small class="muted"> / ${f1(o[k2])}</small></td>`:`<td>${fmt(o[k])}</td>`};
 function cqT(g,tot){const cs=COLS[g];return`<div class="wrap"><table><thead><tr><th class="l">#</th><th class="l">CQV</th><th>Số BĐT</th>${cs.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${D.C.map((o,i)=>`<tr class="q" onclick="openC('${esc(o.cqv)}')"><td class="l">${i+1}</td><td class="l"><b>${esc(o.cqv)}</b></td><td>${o.n}</td>${cs.map(c=>cell(c,o)).join('')}</tr>`).join('')}<tr class="tot"><td></td><td class="l">Toàn mạng</td><td>${tot.n}</td>${cs.map(c=>cell(c,tot)).join('')}</tr></tbody></table></div>`}
 function uT(g){const S=PS[g],cs=COLS[g];let L=D.L.filter(u=>(!S.cq||u.cqv===S.cq)&&(!S.q||norm(u.name+u.full).includes(norm(S.q))));
  if(S.k)L.sort((a,b)=>{const x=a[S.k],y=b[S.k];return(typeof x==='string'?vn(x,y):((x??-1e9)-(y??-1e9)))*S.d});
@@ -414,7 +417,7 @@ function render(){const A=$('#app');
   +`<div class="r5">${C('Sự vụ hỗ trợ phát theo CQV',D.C.slice().sort((a,b)=>b.htP-a.htP).map(o=>{const mx=Math.max(1,...D.C.map(x=>x.htP));return`<div class="hb" style="grid-template-columns:150px 1fr 150px"><b style="color:var(--hd)">${esc(o.cqv)}</b><div class="bar" style="height:14px;display:flex"><i style="width:${o.htD/mx*100}%;background:#E8912D;border-radius:0"></i><i style="width:${o.htN/mx*100}%;background:#D9534F;border-radius:0"></i></div><b>${fmt(o.htD)}/${fmt(o.htP)} <small class="${cl(o.htR,TH.ht)}">${o.htP?pc(o.htR):'chưa PS'}</small></b></div>`}).join('')+'<div class="lgd" style="margin-top:10px"><span><i style="background:#E8912D"></i>Đã hỗ trợ</span><span><i style="background:#D9534F"></i>Chưa hỗ trợ</span></div>','',GR.ht[1],'bars')}${C('Kết quả hỗ trợ phát theo CQV',cqT('ht',Tt),'<button onclick="xlHT()">Xuất Excel</button>',GR.ht[1],'grid')}</div>`;
  /* ---------- HOẠT ĐỘNG BÁN ---------- */
  const nsTop=[...D.L].filter(u=>u.has.hd).sort((a,b)=>b.ns-a.ns);
- const hdPage=k4([[GR.hd[1],'people','NVKD có HĐ bán trên CRM',fmt(Tt.nvA)+' / '+fmt(Tt.nvkd),`Tỷ lệ <b class="${cl(Tt.hN)}">${pc(Tt.hN)}</b> ${dch('hN',Tt,Q)}`],[GR.hd[1],'user','GĐX có HĐ bán trên CRM',fmt(Tt.gdxA)+' / '+fmt(Tt.gdxH),`Tỷ lệ <b class="${cl(Tt.hG)}">${pc(Tt.hG)}</b> ${dch('hG',Tt,Q)}`],[GR.hd[1],'trend','NSBM bình quân',f2(Tt.ns),'trđ/người/tuần = DTBM / tổng LLBH'],['#F2C75C','trophy','NSBM cao nhất',esc(nsTop[0]?nsTop[0].name:'—'),nsTop[0]?f2(nsTop[0].ns)+' trđ/người/tuần':'']])
+ const hdPage=k4([[GR.hd[1],'people','NVKD có HĐ bán trên CRM',fmt(Tt.nvA)+' / '+fmt(Tt.nvkd),`Tỷ lệ <b class="${cl(Tt.hN)}">${pc(Tt.hN)}</b> ${dch('hN',Tt,Q)}`],[GR.hd[1],'user','GĐX có HĐ bán trên CRM',fmt(Tt.gdxA)+' / '+fmt(Tt.gdxH),`Tỷ lệ <b class="${cl(Tt.hG)}">${pc(Tt.hG)}</b> ${dch('hG',Tt,Q)}`],[GR.hd[1],'trend','NSBM bình quân',f2(Tt.ns),'trđ/người/tuần · DTBM '+f1(Tt.nsS)+' trđ / '+fmt(Tt.nsN)+' LLBH'],['#F2C75C','trophy','NSBM cao nhất',esc(nsTop[0]?nsTop[0].name:'—'),nsTop[0]?f2(nsTop[0].ns)+' trđ/người/tuần':'']])
   +`<div class="r5">${C('So sánh CQV – lực lượng có hoạt động bán',mbars([...D.C].sort((a,b)=>b.hN-a.hN),['hN','hG'],o=>o.cqv,['#173F70','#2878B9'])+`<div class="fq" style="margin-top:8px"><b style="color:var(--hd)">NSBM BQ theo CQV (trđ/người/tuần)</b>${[...D.C].sort((a,b)=>b.ns-a.ns).map(o=>{const mx=Math.max(...D.C.map(x=>x.ns||0))||1;return`<div class="hb"><span>${esc(o.cqv)}</span>${bar(o.ns/mx,0,'#F2C75C')}<b>${f2(o.ns)}</b></div>`}).join('')}</div>`,'',GR.hd[1],'bars')}
   ${C('Top 10 đơn vị NSBM cao nhất',T(['#','Đơn vị','CQV','LLBH','NSBM'],nsTop.slice(0,10).map((u,i)=>`<tr class="q" onclick="openU(${u.code})"><td>${md(i)}</td><td class="l"><b>${esc(u.name)}</b></td><td class="l">${esc(u.cqv)}</td><td>${fmt(u.nvkd+u.gdxH)}</td><td><b>${f2(u.ns)}</b></td></tr>`)),lk('xep-hang','Xếp hạng →'),AC.gr,'trophy')}</div>
   <div class="full">${C('Hoạt động bán theo CQV',cqT('hd',Tt),'',GR.hd[1],'grid')}</div><div class="card full">${uTools('hd')}<div id="ut-hd">${uT('hd')}</div></div>`;
@@ -466,7 +469,7 @@ function openU(code){const u=D.L.find(x=>x.code===code);if(!u)return;const p=pU(
  ${sec('ds',row('BĐX được CS',fmt(u.bdxC)+'/'+fmt(u.bdx)+' · '+pc(u.pB),cl(u.pB,TH.ds))+row('Điểm bán được CS',fmt(u.ptC)+'/'+fmt(u.act)+' · '+pc(u.pP),cl(u.pP,TH.ds))+row('GĐX/TNBH thực hiện',fmt(u.gdxC)+'/'+fmt(u.gdx)+' · '+pc(u.pG),cl(u.pG,TH.ds))+row('BQ điểm/NV',f1(u.avg))+(p?row('So kỳ trước (% BĐX)',dch('pB',u,p)||'—'):''))}
  ${sec('bc',row('DT thực hiện',tr(u.thDT)+' trđ')+row('% KH ('+tr(u.khDT)+' trđ)',pc(u.bKH),cl(u.bKH,TH.bc))+row('DT CRM / PayPost',tr(u.thCRM)+' / '+tr(u.thPP))+row('So cùng kỳ tháng trước',pc(u.bCK),cl(u.bCK,1))+row('LLBH TH/KH',fmt(u.thNV)+'/'+fmt(u.khNV))+row('Cơ hội thắng TH/KH',fmt(u.thCO)+'/'+fmt(u.khCO)))}
  ${sec('ol',row('Livestream',fmt(u.lsT)+'/'+fmt(u.lsK))+row('BĐX phát sinh Leads',fmt(u.lbT)+'/'+fmt(u.lbK))+row('NV phát sinh Leads',fmt(u.lnT)+'/'+fmt(u.lnK))+row('DT online (trđ)',f1(u.odT)+'/'+f1(u.odK)+' · '+pc(u.oDT)))}
- ${sec('hd',row('NVKD có HĐ bán',fmt(u.nvA)+'/'+fmt(u.nvkd)+' · '+pc(u.hN),cl(u.hN))+row('GĐX có HĐ bán',fmt(u.gdxA)+'/'+fmt(u.gdxH)+' · '+pc(u.hG),cl(u.hG))+row('NSBM (trđ/người/tuần)',f2(u.ns)))}
+ ${sec('hd',row('NVKD có HĐ bán',fmt(u.nvA)+'/'+fmt(u.nvkd)+' · '+pc(u.hN),cl(u.hN))+row('GĐX có HĐ bán',fmt(u.gdxA)+'/'+fmt(u.gdxH)+' · '+pc(u.hG),cl(u.hG))+row('Tổng DTBM (trđ)',f1(u.nsS))+row('NSBM (trđ/người/tuần)',f2(u.ns)))}
  <button class="btn" onclick="this.closest('.dlg').remove();openC('${esc(u.cqv)}')">Xem CQV ${esc(u.cqv)} →</button>`,640)}
 
 /* ================== XUẤT EXCEL ================== */
