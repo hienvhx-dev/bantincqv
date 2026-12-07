@@ -176,7 +176,7 @@ const cl=(p,t=.25)=>p==null||!isFinite(p)?'':t>=1?(p>=t?'ok':'bd'):p>=2*t?'ok':p
 const CX={ok:'#2E9A66',wn:'#E8912D',bd:'#D9534F'},ccx=(p,t)=>CX[cl(p,t)]||'#9AA7B8',cc=ccx;
 const bar=(p,t,c)=>`<div class="bar"><i style="width:${Math.min(100,Math.max(0,(p||0)*100))}%;background:${c||cc(p,t)}"></i></div>`;
 const pr=(p,t)=>`<div class="pr">${bar(p,t)}<b class="${cl(p,t)}">${pc(p)}</b></div>`;
-const chip=(v,u,l)=>v==null||!isFinite(v)?'':`<span class="dl ${Math.abs(v)<.05?'nd':v>=0?'up':'dn'}">${Math.abs(v)<.05?'● ':v>=0?'▲ +':'▼ −'}${Math.abs(v).toLocaleString('vi-VN',{maximumFractionDigits:1})}${u}</span>${l?` <em>so với kỳ trước${PREV?' ('+PREV.date.slice(0,5)+')':''}</em>`:''}`;
+const chip=(v,u,l)=>v==null||!isFinite(v)||Math.abs(v)<.05?'':`<span class="dl ${Math.abs(v)<.05?'nd':v>=0?'up':'dn'}">${Math.abs(v)<.05?'● ':v>=0?'▲ +':'▼ −'}${Math.abs(v).toLocaleString('vi-VN',{maximumFractionDigits:1})}${u}</span>${l?` <em>so với kỳ trước${PREV?' ('+PREV.date.slice(0,5)+')':''}</em>`:''}`;
 const short=s=>String(s||'').trim().replace(/^Bưu điện Tỉnh /i,'BĐT ').replace(/^Bưu điện TP\.? ?/i,'BĐTP ').replace(/^Bưu điện Trung tâm /i,'BĐTT ').replace(/^Bưu điện /i,'BĐ ');
 
 /* ================== CHỈ TIÊU ================== */
