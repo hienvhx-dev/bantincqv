@@ -56,7 +56,7 @@ section.pg>h2:before{content:"";width:6px;height:20px;border-radius:3px;backgrou
 .sp1{flex:1}.muted{color:var(--tx2)}.ok{color:var(--ok)}.wn{color:var(--warn)}.bd{color:var(--bad)}
 
 /* KPI */
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}@media(max-width:1600px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kp{padding:15px 16px 14px;display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden}
 .kp:before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:var(--ac,#173F70)}
 .kr{display:flex;gap:10px;align-items:center;min-height:42px}
@@ -114,7 +114,7 @@ td.gs{border-left:2px solid #fff}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:13px}.dgrid div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}
 
 @media(max-width:1440px){#tabs a{padding:10px 9px;gap:5px}#tabs .tw{gap:2px;padding:7px 14px 0}.pb2{margin-left:12px;padding-left:12px;gap:10px}.pbtn{padding:6px 13px}}
-@media(max-width:1300px) and (min-width:901px){#tabs a svg{display:none}#tabs a{padding:10px 10px}}
+@media(max-width:1400px) and (min-width:901px){#tabs a svg{display:none}#tabs a{padding:10px 10px}}
 @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.cqg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1100px){.r2,.r5{grid-template-columns:1fr}}
 @media(max-width:900px){
@@ -145,6 +145,7 @@ td.gs{border-left:2px solid #fff}
  <a href="#online" data-n="online"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v11H3zM8 20h8v-2H8z"/><path fill="#F8C93F" d="M10 8v5l4.5-2.5z"/></svg>Triển khai online</a>
  <a href="#ho-tro" data-n="ho-tro"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 7h12v9H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Hỗ trợ phát</a>
  <a href="#hd-ban" data-n="hd-ban"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17l6-6 4 4 7-7v4h2V4h-8v2h4l-5 5-4-4-8 8z"/></svg>Hoạt động bán</a>
+ <a href="#cas" data-n="cas"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v5H6zM3 10h18v11H3z"/><path fill="#F8C93F" d="M6 13h3v2H6zm5 0h3v2h-3zm5 0h2v2h-2zM6 17h12v2H6z"/></svg>DT trên CAS</a>
  <a href="#xep-hang" data-n="xep-hang"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v5a5 5 0 0 1-10 0V3z"/><path d="M11 13h2v4h3v3H8v-3h3z"/></svg>Xếp hạng</a>
  <a href="#nhan-dinh" data-n="nhan-dinh"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 21h6v-1H9v1zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Nhận định<b class="bdg" id="bell"></b></a>
  <span class="sp1"></span>
@@ -173,7 +174,7 @@ const vn=(a,b)=>String(a).localeCompare(String(b),'vi');
 function toast(t,ok){const m=$('#msg');m.textContent=t;m.style.background=ok?'#2E9A66':'#D9534F';m.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display='none',3500)}
 
 /* Ngưỡng cảnh báo – đọc từ sheet "Tổng quan CQV" (mục Ngưỡng cảnh báo), mặc định 25% / 25% / 100% */
-let TH={ds:.25,bc:.25,ht:1};
+let TH={ds:.25,bc:.25,ht:1,cas:.4};
 /* cl: ≥ 2×ngưỡng = xanh · ≥ ngưỡng = cam · < ngưỡng = đỏ; ngưỡng ≥100% chỉ có xanh/đỏ */
 const cl=(p,t=.25)=>p==null||!isFinite(p)?'':t>=1?(p>=t?'ok':'bd'):p>=2*t?'ok':p>=t?'wn':'bd';
 const CX={ok:'#2E9A66',wn:'#E8912D',bd:'#D9534F'},ccx=(p,t)=>CX[cl(p,t)]||'#9AA7B8',cc=ccx;
@@ -201,19 +202,21 @@ const MT={
  htR:{l:'Tỉ lệ hỗ trợ phát',s:'% Hỗ trợ',g:'ht',ty:'p',t:'ht',cq:1},
  hN:{l:'% NVKD có hoạt động bán trên CRM',s:'% NVKD HĐ',g:'hd',ty:'p'},
  hG:{l:'% GĐX có hoạt động bán trên CRM',s:'% GĐX HĐ',g:'hd',ty:'p'},
- ns:{l:'NSBM (trđ/người/tuần)',s:'NSBM',g:'hd',ty:'n'}};
-const GR={ds:['Dsale','#2878B9','shop'],bc:['Bán chéo','#2E9A66','swap'],ol:['Triển khai online','#0E8F9B','live'],ht:['Hỗ trợ phát','#E8912D','truck'],hd:['Hoạt động bán','#173F70','trend']};
+ ns:{l:'NSBM (trđ/người/tuần)',s:'NSBM',g:'hd',ty:'n'},
+ cP:{l:'% điểm bán phát sinh DT trên CAS',s:'% ĐB PSDT',g:'cas',ty:'p',t:'cas'},
+ cU:{l:'% user phát sinh DT trên CAS',s:'% User PSDT',g:'cas',ty:'p',t:'cas'}};
+const GR={ds:['Dsale','#2878B9','shop'],bc:['Bán chéo','#2E9A66','swap'],ol:['Triển khai online','#0E8F9B','live'],ht:['Hỗ trợ phát','#E8912D','truck'],hd:['Hoạt động bán','#173F70','trend'],cas:['Phát sinh DT trên CAS','#7B5CD6','cash']};
 const thr=k=>{const t=MT[k]&&MT[k].t;return typeof t==='string'?TH[t]:t??.25};
 const vf=(k,v)=>MT[k].ty==='p'?pc(v):k==='ns'?f2(v):f1(v);
 const hc=(k,o,x)=>`<td class="${MT[k].ty==='p'?'h-'+cl(o[k],thr(k)):''} ${x||''}">${vf(k,o[k])}</td>`;
 
 /* ================== ĐỌC FILE NGUỒN ================== */
-const KS=['bdx','gdx','act','bdxC','ptC','gdxC','ckNV','ckCO','ckCRM','ckPP','ckDT','khNV','khCO','khDT','thNV','thCO','thCRM','thPP','thDT','lsT','lsK','lbT','lbK','lnT','lnK','odT','odK','nvkd','gdxH','nvA','gdxA','nsS','nsN','htU','htP','htD','htN'];
+const KS=['bdx','gdx','act','bdxC','ptC','gdxC','ckNV','ckCO','ckCRM','ckPP','ckDT','khNV','khCO','khDT','thNV','thCO','thCRM','thPP','thDT','lsT','lsK','lbT','lbK','lnT','lnK','odT','odK','nvkd','gdxH','nvA','gdxA','nsS','nsN','htU','htP','htD','htN','casL','casU','casP','casPU'];
 function calc(o){const r=(a,b)=>o[b]>0?o[a]/o[b]:null;
  o.pB=r('bdxC','bdx');o.pP=r('ptC','act');o.pG=r('gdxC','gdx');o.avg=o.gdxC?o.ptC/o.gdxC:null;
  o.bNV=r('thNV','khNV');o.bCO=r('thCO','khCO');o.bKH=r('thDT','khDT');o.bCK=r('thDT','ckDT');o.thTr=(o.thDT||0)/1e6;o.crm=r('thCRM','thDT');
  o.oLS=r('lsT','lsK');o.oLB=r('lbT','lbK');o.oLN=r('lnT','lnK');o.oDT=r('odT','odK');
- o.hN=r('nvA','nvkd');o.hG=r('gdxA','gdxH');o.ns=o.nsN>0?o.nsS/o.nsN:(o.nsR??null);o.htR=o.htP>0?o.htD/o.htP:null;return o}
+ o.hN=r('nvA','nvkd');o.hG=r('gdxA','gdxH');o.ns=o.nsN>0?o.nsS/o.nsN:(o.nsR??null);o.htR=o.htP>0?o.htD/o.htP:null;o.cU=r('casU','casL');o.cP=r('casPU','casP');return o}
 function agg(us,ex){const o={};KS.forEach(k=>o[k]=us.reduce((s,u)=>s+(u[k]||0),0));Object.assign(o,ex||{});
  o.n=us.length;o.zDs=us.filter(u=>u.zDs).length;o.zOl=us.filter(u=>u.zOl).length;o.zBc=us.filter(u=>u.has.bc&&!u.thCO).length;return calc(o)}
 function parse(wb){
@@ -241,6 +244,10 @@ function parse(wb){
  (hd||[]).forEach(r=>{if(!isC(r[2]))return;const u=get(cd(r[2]),String(r[1]).trim(),String(r[3]).trim());u.has.hd=1;u.src.hd=String(r[1]).trim();
   const ll=num(r[4])+num(r[5]),ns=num(r[cNS]);
   Object.assign(u,{nvkd:num(r[4]),gdxH:num(r[5]),nvA:num(r[6]),gdxA:num(r[7]),nsR:ns,nsS:cDT>=0?num(r[cDT]):ns*ll,nsN:ll})});
+ /* Casreport – phát sinh DT trên CAS */
+ const cs=S(k=>k.startsWith('cas')||k.includes('casreport'),'Casreport');
+ (cs||[]).forEach(r=>{if(!isC(r[2])||!String(r[3]).trim())return;const u=get(cd(r[2]),String(r[1]).trim(),'');u.has.cas=1;u.src.cas=String(r[1]).trim();
+  Object.assign(u,{casL:num(r[4]),casU:num(r[5]),casP:num(r[7]),casPU:num(r[8])})});
  const L=Object.values(U).map(u=>{u.name=short(u.full);u.zDs=u.has.ds&&!u.ptC&&!u.bdxC&&!u.gdxC;u.zOl=u.has.ol&&!(u.lsT+u.lbT+u.lnT+u.odT);KS.forEach(k=>u[k]=u[k]||0);return calc(u)}).sort((a,b)=>vn(a.name,b.name));
  /* Hỗ trợ phát (theo CQV) */
  const HT={},ht=S(k=>k.startsWith('hotrophat'),'Hỗ trợ phát');
@@ -249,26 +256,26 @@ function parse(wb){
  const tq=S(k=>k.startsWith('tongquan'),'Tổng quan CQV'),SUM={},NOTE={};
  let cNo=22;(tq||[]).slice(0,10).forEach(r=>r.forEach((v,j)=>{if(norm(v)==='luuy')cNo=j}));
  (tq||[]).forEach(r=>{const a=norm(r[0]);if(!a)return;
-  if(/^dsale/.test(a)&&typeof r[2]==='number')th.ds=r[2];else if(/^bancheo/.test(a)&&typeof r[2]==='number')th.bc=r[2];else if(/^hotro/.test(a)&&typeof r[2]==='number')th.ht=r[2];
+  if(/^dsale/.test(a)&&typeof r[2]==='number')th.ds=r[2];else if(/^bancheo/.test(a)&&typeof r[2]==='number')th.bc=r[2];else if(/^hotro/.test(a)&&typeof r[2]==='number')th.ht=r[2];else if(/^(cas|phatsinh)/.test(a)&&typeof r[2]==='number')th.cas=r[2];
   else if(typeof r[1]==='number'&&!/^tong/.test(a)){SUM[String(r[0]).trim()]=r;if(typeof r[cNo]==='string'&&r[cNo].trim())NOTE[String(r[0]).trim()]=r[cNo].trim()}});
  /* CQV */
  const names=[...new Set(L.map(u=>u.cqv).filter(Boolean).concat(Object.keys(HT)))].sort(vn);
  const C=names.map(c=>{const us=L.filter(u=>u.cqv===c),o=agg(us,HT[c]||{});o.cqv=c;o.units=us;o.note=NOTE[c]||'';return o});
  const T=agg(L,Object.values(HT).reduce((s,h)=>{['htU','htP','htD','htN'].forEach(k=>s[k]=(s[k]||0)+h[k]);return s},{}));
  /* ---- Đối soát ---- */
- const SH={ds:'Chi tiết Dsale',bc:'Chi tiết Bán chéo',ol:'Triển khai online',hd:'Hoạt động bán'};
+ const SH={ds:'Chi tiết Dsale',bc:'Chi tiết Bán chéo',ol:'Triển khai online',hd:'Hoạt động bán'};if(cs)SH.cas='Casreport';
  L.forEach(u=>{Object.keys(SH).forEach(k=>{if(!u.has[k])W.push(`${u.name} (mã ${u.code}): không có trong sheet ${SH[k]}`);else if(u.src[k]&&u.src[k]!==u.cqv)W.push(`${u.name}: sheet ${SH[k]} ghi CQV "${u.src[k]}", sheet Chi tiết Dsale ghi "${u.cqv}"`)});
   if(u.act&&u.ptC>u.act)W.push(`${u.name}: điểm bán được CS (${fmt(u.ptC)}) lớn hơn số điểm hoạt động (${fmt(u.act)}) – tỷ lệ ${pc(u.pP)}`)});
  const eq=(a,b,tol)=>typeof a==='number'&&Math.abs(a-b)>tol;
  C.forEach(o=>{const r=SUM[o.cqv];if(!r)return;const nm='Sheet Tổng quan CQV – '+o.cqv;
   [['số BĐT',r[1],o.n,.5,fmt],['% BĐX',r[2],o.pB,.0005,pc],['% điểm bán',r[3],o.pP,.0005,pc],['% GĐX/TNBH',r[4],o.pG,.0005,pc],['SL LLBH',r[5],o.thNV,.5,fmt],['SL cơ hội chốt thắng',r[7],o.thCO,.5,fmt],['DT bán chéo (trđ)',r[9],o.thTr,.05,f1],['% KH DT bán chéo',r[10],o.bKH,.0005,pc],['số sự vụ hỗ trợ',r[16],o.htP,.5,fmt],['tỉ lệ hỗ trợ',r[17],o.htR==null?0:o.htR,.0005,pc]]
   .forEach(([l,a,b,t,f])=>{if(b!=null&&eq(a,b,t))W.push(`${nm}: ${l} ghi ${f(a)}, tính từ sheet chi tiết là ${f(b)}`)})});
- return{L,C,T,W,TH:th}}
+ return{L,C,T,W,TH:th,cas:!!cs}}
 
 /* ================== DỮ LIỆU & KỲ BÁO CÁO ================== */
 let D=null,MAN=[],HIST=[],PREV=null,CURX=null;
-let RKG={ds:'pP',bc:'bKH',ol:'oDT',hd:'hN'};let cqSel='',ovM='pP',rk={lv:'c',m:'pP',cq:'',all:false,s:{k:'pP',d:-1},q:''};
-const PS={};['ds','bc','ol','hd','sc','cu','sc2'].forEach(k=>PS[k]={cq:'',q:'',k:'',d:-1});
+let RKG={ds:'pP',bc:'bKH',ol:'oDT',hd:'hN',cas:'cP'};let cqSel='',ovM='pP',rk={lv:'c',m:'pP',cq:'',all:false,s:{k:'pP',d:-1},q:''};
+const PS={};['ds','bc','ol','hd','cas','sc','cu','sc2'].forEach(k=>PS[k]={cq:'',q:'',k:'',d:-1});
 const getBuf=f=>window.__EMBED&&__EMBED[f]?Promise.resolve(Uint8Array.from(atob(__EMBED[f]),c=>c.charCodeAt(0)).buffer):fetch('data/'+encodeURIComponent(f)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()});
 async function loadHist(){const L=MAN.slice(0,12),bf=await Promise.all(L.map(x=>getBuf(x.file).catch(()=>null)));const keep=TH;
  HIST=[];L.forEach((x,i)=>{if(bf[i])try{HIST.push({...x,D:parse(XLSX.read(bf[i],{dense:true}))})}catch(_){}});TH=keep}
@@ -288,7 +295,7 @@ $('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   toast('Đã đọc file: '+d.L.length+' đơn vị',1)}catch(x){toast('Tải thất bại: '+x.message,0)}e.target.value=''};
 
 /* ================== THÀNH PHẦN GIAO DIỆN ================== */
-const GL={home:'<path d="M-10 0L0-9L10 0M-7-2V9H7V-2"/>',shop:'<path d="M-9-8H9L10-2A3 3 0 0 1 4 0A3 3 0 0 1-4 0A3 3 0 0 1-10-2ZM-8 2V9H8V2"/>',swap:'<path d="M-9-4H8M4-8L8-4L4 0M9 4H-8M-4 0L-8 4L-4 8"/>',live:'<rect x="-10" y="-7" width="20" height="13" rx="2"/><path d="M-2-3V2L3-0.5Z M-4 10H4"/>',
+const GL={cash:'<rect x="-10" y="-6" width="20" height="13" rx="2"/><circle cy="0.5" r="3"/><path d="M-6-10H6"/>',home:'<path d="M-10 0L0-9L10 0M-7-2V9H7V-2"/>',shop:'<path d="M-9-8H9L10-2A3 3 0 0 1 4 0A3 3 0 0 1-4 0A3 3 0 0 1-10-2ZM-8 2V9H8V2"/>',swap:'<path d="M-9-4H8M4-8L8-4L4 0M9 4H-8M-4 0L-8 4L-4 8"/>',live:'<rect x="-10" y="-7" width="20" height="13" rx="2"/><path d="M-2-3V2L3-0.5Z M-4 10H4"/>',
  truck:'<path d="M-10-6H3V5H-10ZM3-2H7L10 1V5H3"/><circle cx="-6" cy="7" r="2"/><circle cx="6" cy="7" r="2"/>',trend:'<path d="M-10 7L-3 0L1 4L9-5M4-5H9V0"/>',people:'<circle cx="-3" cy="-4" r="4"/><path d="M-10 9a7 7 0 0 1 14 0M5-6a3 3 0 0 1 0 6M7 3a5 5 0 0 1 4 6"/>',
  user:'<circle cy="-4" r="4.5"/><path d="M-8 9a8 8 0 0 1 16 0"/>',trophy:'<path d="M-7-10H7L5 1H-5ZM0 1V7M-5 9H5M-7-7Q-12-6-8-1M7-7Q12-6 8-1"/>',low:'<path d="M-9 9V-2M-3 9V3M3 9V6M9 9V8"/>',up:'<path d="M-8 3L0-6L8 3M0-6V9"/>',down:'<path d="M-8-3L0 6L8-3M0 6V-9"/>',
  check:'<circle r="10"/><path d="M-5 0L-1 4L6-4"/>',bulb:'<circle cy="-3" r="7"/><path d="M-3 7H3M-2 10H2"/>',warn:'<path d="M0-10L10 8H-10ZM0-3V2M0 5V5.5"/>',bars:'<path d="M-9 9V1M-3 9V-5M3 9V-1M9 9V-9"/>',pie:'<circle r="9"/><path d="M0-9V0H9"/>',radar:'<path d="M0-10L9.5-3L6 8H-6L-9.5-3Z M0-5L4.5-1.5L3 4H-3L-4.5-1.5Z"/>',grid:'<rect x="-9" y="-9" width="18" height="18" rx="2"/><path d="M-9-3H9M-9 3H9M-3-9V9M3-9V9"/>',pin:'<path d="M0-10a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cy="-3" r="2.5"/>'};
@@ -298,7 +305,7 @@ const AC={gr:'#2E9A66',rd:'#D9534F',or:'#E8912D',bl:'#2878B9',nv:'#173F70',tl:'#
 const md=i=>`<span class="md ${i<3?'m'+(i+1):''}">${i+1}</span>`;
 const opts=(L,sel,all)=>(all?`<option value="">${all}</option>`:'')+L.map(x=>`<option value="${esc(x)}" ${String(x)===String(sel)?'selected':''}>${esc(x)}</option>`).join('');
 const lk=(h,t)=>`<a href="#${h}">${t||'Xem chi tiết →'}</a>`;
-const T=(H,R,foot)=>`<div class="wrap"><table><thead><tr>${H.map((h,i)=>`<th class="${i<2?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${R.length?R.join(''):`<tr><td colspan="${H.length}" class="muted" style="text-align:center">Không có dữ liệu phù hợp</td></tr>`}${foot||''}</tbody></table></div>`;
+const T=(H,R,foot,nl=2)=>`<div class="wrap"><table><thead><tr>${H.map((h,i)=>`<th class="${i<nl?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>${R.length?R.join(''):`<tr><td colspan="${H.length}" class="muted" style="text-align:center">Không có dữ liệu phù hợp</td></tr>`}${foot||''}</tbody></table></div>`;
 function dlg(title,body,w){const dl=document.createElement('div');dl.className='dlg';dl.onclick=ev=>{if(ev.target===dl)dl.remove()};dl.innerHTML=`<div class="dbox" style="max-width:${w||600}px"><div class="ch"><span>${title}</span><a href="#" onclick="this.closest('.dlg').remove();return false">✕</a></div><div class="cb">${body}</div></div>`;document.body.appendChild(dl);return dl}
 /* chênh lệch so kỳ trước */
 const dlt=(k,a,b)=>a==null||b==null||a[k]==null||b[k]==null?null:MT[k]&&MT[k].ty==='p'?(a[k]-b[k])*100:b[k]?(a[k]-b[k])/b[k]*100:null;
@@ -311,6 +318,7 @@ function alerts(o,isU){const a=[];
  if(o.pG!=null&&o.pG<TH.ds)a.push(['bd',`% GĐX thực hiện Dsale thấp (${pc(o.pG)})`]);
  if(o.bKH!=null&&o.bKH<TH.bc)a.push(['bd',`DT bán chéo thấp (${pc(o.bKH)} KH)`]);
  if(!isU&&o.htR!=null&&o.htR<TH.ht)a.push(['wn',`Hỗ trợ phát: còn ${fmt(o.htN)} sự vụ chưa hỗ trợ`]);
+ if(o.cP!=null&&o.cP<TH.cas)a.push(['wn',`% điểm bán PSDT trên CAS thấp (${pc(o.cP)})`]);
  if(isU?o.zOl:o.zOl)a.push(['wn',isU?'Chưa triển khai online':`${o.zOl} đơn vị chưa triển khai online`]);
  if(isU?o.zDs:o.zDs)a.push(['bd',isU?'Chưa phát sinh Dsale':`${o.zDs} đơn vị chưa phát sinh Dsale`]);
  return a}
@@ -324,11 +332,12 @@ function kpis(o,q,cq){
   ['bc','DT bán chéo tháng',f1(o.thTr),' trđ',dch('thTr',o,q,1),`<div class="ln2"><span>% KH (${f1(o.khDT/1e6)} trđ)</span><b class="${cl(o.bKH,TH.bc)}">${pc(o.bKH)}</b></div>${bar(o.bKH,TH.bc)}<div class="ln2" style="margin-top:4px"><span>So cùng kỳ tháng trước</span><b class="${cl(o.bCK,1)}">${pc(o.bCK)}</b></div><div class="ln2"><span>LLBH ${fmt(o.thNV)} · cơ hội thắng</span><b>${fmt(o.thCO)}</b></div>`,'thTr'],
   ['ol','DT kênh online',f1(o.odT),' / '+f1(o.odK)+' trđ',dch('oDT',o,q,1),`<div class="ln2"><span>% KH doanh thu</span><b class="${cl(o.oDT)}">${pc(o.oDT)}</b></div>${bar(o.oDT)}<div class="ln2" style="margin-top:4px"><span>Livestream</span><b>${fmt(o.lsT)}/${fmt(o.lsK)}</b></div><div class="ln2"><span>BĐX · NV phát sinh Leads</span><b>${fmt(o.lbT)} · ${fmt(o.lnT)}</b></div>`,'oDT'],
   ['ht','Sự vụ hỗ trợ phát',fmt(o.htD),' / '+fmt(o.htP),dch('htR',o,q,1),`<div class="ln2"><span>Tỉ lệ đã hỗ trợ</span><b class="${cl(o.htR,TH.ht)}">${o.htP?pc(o.htR):'Chưa phát sinh'}</b></div>${bar(o.htR,TH.ht)}<div class="ln2" style="margin-top:4px"><span>Chưa hỗ trợ</span><b class="${o.htN?'bd':''}">${fmt(o.htN)}</b></div><div class="ln2"><span>Đơn vị phụ trách</span><b>${fmt(o.htU||o.n)}</b></div>`,'htR'],
-  ['hd','LLBH có hoạt động bán',fmt(o.nvA+o.gdxA),' / '+fmt(o.nvkd+o.gdxH),dch('ns',o,q,1),`<div class="ln2"><span>NVKD ${fmt(o.nvA)}/${fmt(o.nvkd)}</span><b class="${cl(o.hN)}">${pc(o.hN)}</b></div>${bar(o.hN)}<div class="ln2" style="margin-top:4px"><span>GĐX ${fmt(o.gdxA)}/${fmt(o.gdxH)}</span><b class="${cl(o.hG)}">${pc(o.hG)}</b></div><div class="ln2"><span>NSBM BQ (trđ/người/tuần)</span><b>${f2(o.ns)}</b></div>`,'ns']];
+  ['hd','LLBH có hoạt động bán',fmt(o.nvA+o.gdxA),' / '+fmt(o.nvkd+o.gdxH),dch('ns',o,q,1),`<div class="ln2"><span>NVKD ${fmt(o.nvA)}/${fmt(o.nvkd)}</span><b class="${cl(o.hN)}">${pc(o.hN)}</b></div>${bar(o.hN)}<div class="ln2" style="margin-top:4px"><span>GĐX ${fmt(o.gdxA)}/${fmt(o.gdxH)}</span><b class="${cl(o.hG)}">${pc(o.hG)}</b></div><div class="ln2"><span>NSBM BQ (trđ/người/tuần)</span><b>${f2(o.ns)}</b></div>`,'ns'],
+  ['cas','Điểm bán PSDT trên CAS',fmt(o.casPU),' / '+fmt(o.casP),dch('cP',o,q,1),`<div class="ln2"><span>Tỷ lệ điểm bán PSDT</span><b class="${cl(o.cP,TH.cas)}">${pc(o.cP)}</b></div>${bar(o.cP,TH.cas)}<div class="ln2" style="margin-top:4px"><span>User PSDT ${fmt(o.casU)}/${fmt(o.casL)}</span><b class="${cl(o.cU,TH.cas)}">${pc(o.cU)}</b></div><div class="ln2"><span>Điểm bán chưa PSDT</span><b>${fmt(o.casP-o.casPU)}</b></div>`,'cP']];
  return`<div class="kpis">${K.map(k=>`<div class="card kp" style="--ac:${GR[k[0]][1]}">${rkb(k[6])}<div class="kr"><i class="ic">${svgI(GR[k[0]][2])}</i><div><div class="g">${GR[k[0]][0]}</div><div class="l">${k[1]}</div></div></div><div class="v">${k[2]}<small>${k[3]}</small></div><div class="s">${k[4]}</div><div class="s2">${k[5]}</div></div>`).join('')}</div>`}
 
 /* ---- Bảng điều hành (heatmap) ---- */
-const SCC=[['ds',['pP','pG']],['bc',['bNV','bCO','thTr','bKH']],['ol',['oLB','oDT']],['ht',['htR']],['hd',['hN','hG','ns']]];
+const SCC=[['ds',['pP','pG']],['bc',['bNV','bCO','thTr','bKH']],['ol',['oLB','oDT']],['ht',['htR']],['hd',['hN','hG','ns']],['cas',['cP','cU']]];
 function score(rows,lv,sk,tot){/* lv: c = CQV, u = đơn vị */
  const cols=SCC.map(([g,ks])=>[g,ks.filter(k=>!(lv==='u'&&MT[k].cq))]).filter(([g,ks])=>ks.length),S=PS[sk];
  if(S.k)rows=[...rows].sort((a,b)=>{const x=a[S.k],y=b[S.k];return(typeof x==='string'?vn(x,y):((x??-1e9)-(y??-1e9)))*S.d});
@@ -351,7 +360,7 @@ function donut(parts,center,sub){const tot=parts.reduce((s,p)=>s+p[1],0)||1,R=70
  return`<div class="rd"><svg viewBox="0 0 200 200" width="190" height="190" style="flex:none"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#E9EEF5" stroke-width="32"/><g transform="rotate(-90 100 100)">${seg}</g><text x="100" y="98" text-anchor="middle" font-size="24" font-weight="800" fill="#173F70">${center}</text><text x="100" y="118" text-anchor="middle" font-size="12" fill="#5E6B7D">${sub}</text></svg>
  <div style="flex:1;min-width:200px">${parts.map(([l,v,c,x])=>`<div class="hb" style="grid-template-columns:1fr auto"><span style="display:flex;gap:8px;align-items:center"><i style="width:11px;height:11px;border-radius:3px;background:${c}"></i><b>${l}</b></span><b>${x||''} <small class="muted">(${pc(v/tot)})</small></b></div>`).join('')}</div></div>`}
 /* radar CQV vs toàn mạng */
-function radar(o,t){const ks=['pP','pG','bKH','bNV','hN','hG'],N=ks.length,R=100,cx=150,cy=135,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/N,r=R*Math.min(1,Math.max(0,v||0));return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+function radar(o,t){const ks=['pP','pG','bKH','bNV','hN','hG','cP','cU'],N=ks.length,R=100,cx=150,cy=135,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/N,r=R*Math.min(1,Math.max(0,v||0));return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
  const ring=f=>ks.map((_,i)=>pt(i,f).join(',')).join(' '),poly=(x,c,d)=>`<polygon points="${ks.map((k,i)=>pt(i,x[k]).join(',')).join(' ')}" fill="${c}" fill-opacity="${d?0:.18}" stroke="${c}" stroke-width="2" ${d?'stroke-dasharray="5 4"':''}/>`;
  return`<div class="rd"><svg viewBox="0 0 300 275" width="320" style="max-width:100%">${[.25,.5,.75,1].map(f=>`<polygon points="${ring(f)}" fill="none" stroke="#E2E8F0"/>`).join('')}${ks.map((k,i)=>{const [x,y]=pt(i,1),[lx,ly]=pt(i,1.2);return`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E2E8F0"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5E6B7D">${MT[k].s}</text>`}).join('')}${poly(t,'#E8912D',1)}${poly(o,'#2878B9')}</svg>
  <div class="lgd" style="flex-direction:column"><span><i style="background:#2878B9"></i>${esc(o.cqv||o.name)}</span><span><i style="background:#E8912D"></i>Toàn mạng</span>${ks.map(k=>`<span style="justify-content:space-between;min-width:190px">${MT[k].s}<b class="${cl(o[k],thr(k))}">${pc(o[k])}</b><small>${pc(t[k])}</small></span>`).join('')}</div></div>`}
@@ -362,6 +371,7 @@ const COLS={
  bc:[['LLBH KH','khNV'],['LLBH TH','thNV'],['% LLBH','bNV','m'],['Cơ hội KH','khCO'],['Cơ hội thắng','thCO'],['% Cơ hội','bCO','m'],['DT CK (trđ)','ckDT','tr'],['DT KH (trđ)','khDT','tr'],['DT CRM (trđ)','thCRM','tr'],['DT PayPost (trđ)','thPP','tr'],['DT TH (trđ)','thDT','tr'],['% KH','bKH','m'],['% CK','bCK','m']],
  ol:[['Livestream','lsT','fr','lsK'],['% LS','oLS','m'],['BĐX Leads','lbT','fr','lbK'],['% BĐX','oLB','m'],['NV Leads','lnT','fr','lnK'],['% NV','oLN','m'],['DT (trđ)','odT','fr1','odK'],['% DT','oDT','m']],
  hd:[['NVKD (HRM)','nvkd'],['NVKD có HĐ','nvA'],['% NVKD','hN','m'],['GĐX (HRM)','gdxH'],['GĐX có HĐ','gdxA'],['% GĐX','hG','m'],['Tổng DTBM (trđ)','nsS','f1'],['NSBM','ns','m']],
+ cas:[['LLBH','casL'],['User PSDT','casU'],['% User PSDT','cU','m'],['Điểm bán','casP'],['Điểm bán PSDT','casPU'],['% ĐB PSDT','cP','m']],
  ht:[['Số đơn vị phụ trách','htU'],['Sự vụ phát sinh','htP'],['Đã hỗ trợ','htD'],['Chưa hỗ trợ','htN'],['Tỉ lệ hỗ trợ','htR','m']]};
 const cell=(c,o)=>{const [h,k,ty,k2]=c;return ty==='m'?hc(k,o):ty==='tr'?`<td>${tr(o[k])}</td>`:ty==='fr'?`<td>${fmt(o[k])}<small class="muted"> / ${fmt(o[k2])}</small></td>`:ty==='f1'?`<td>${f1(o[k])}</td>`:ty==='fr1'?`<td>${f1(o[k])}<small class="muted"> / ${f1(o[k2])}</small></td>`:`<td>${fmt(o[k])}</td>`};
 function cqT(g,tot){const cs=COLS[g];return`<div class="wrap"><table><thead><tr><th class="l">#</th><th class="l">CQV</th><th>Số BĐT</th>${cs.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${D.C.map((o,i)=>`<tr class="q" onclick="openC('${esc(o.cqv)}')"><td class="l">${i+1}</td><td class="l"><b>${esc(o.cqv)}</b></td><td>${o.n}</td>${cs.map(c=>cell(c,o)).join('')}</tr>`).join('')}<tr class="tot"><td></td><td class="l">Toàn mạng</td><td>${tot.n}</td>${cs.map(c=>cell(c,tot)).join('')}</tr></tbody></table></div>`}
@@ -379,14 +389,14 @@ function render(){const A=$('#app');
  if(!D){A.innerHTML=`<div class="card empty"><div style="font-size:40px">📊</div><h3>Chưa có dữ liệu báo cáo</h3><p>Chưa có file trong thư mục data/ của repository. Hệ thống không tạo số liệu giả.<br>File cần các sheet: Tổng quan CQV, Chi tiết Dsale, Chi tiết Bán chéo, Triển khai online, Hỗ trợ phát, Hoạt động bán.</p><button class="btn pri" onclick="$('#file').click()">Mở file Excel trên máy</button></div>`;$('#bell').textContent='';return}
  const Tt=D.T,Q=PREV?PREV.D.T:null,cd=CURX?dv(CURX.date):null,P=(p,h,c)=>`<section class="pg" data-p="${p}">${h?`<h2>${h}</h2>`:''}${c}</section>`;
  Tt.lbl='Toàn mạng';
- const noteB=`<div class="note"><b>Kỳ báo cáo:</b> dữ liệu đến ${CURX?CURX.date:'—'}${cd?' (Tuần '+isoW(cd)+')':''} · ${PREV?'<b>So sánh:</b> kỳ trước '+PREV.date+' · ':''}<b>${D.C.length}</b> CQV phụ trách <b>${D.L.length}</b> BĐT/TT/TP. Ngưỡng cảnh báo: Dsale <b>${pc(TH.ds)}</b> · Bán chéo <b>${pc(TH.bc)}</b> · Hỗ trợ phát <b>${pc(TH.ht)}</b>. Màu: <b class="ok">≥ 2× ngưỡng</b> · <b class="wn">đạt ngưỡng</b> · <b class="bd">dưới ngưỡng</b>.</div>`;
+ const noteB=`<div class="note"><b>Kỳ báo cáo:</b> dữ liệu đến ${CURX?CURX.date:'—'}${cd?' (Tuần '+isoW(cd)+')':''} · ${PREV?'<b>So sánh:</b> kỳ trước '+PREV.date+' · ':''}<b>${D.C.length}</b> CQV phụ trách <b>${D.L.length}</b> BĐT/TT/TP. Ngưỡng cảnh báo: Dsale <b>${pc(TH.ds)}</b> · Bán chéo <b>${pc(TH.bc)}</b> · Hỗ trợ phát <b>${pc(TH.ht)}</b> · CAS <b>${pc(TH.cas)}</b>. Màu: <b class="ok">≥ 2× ngưỡng</b> · <b class="wn">đạt ngưỡng</b> · <b class="bd">dưới ngưỡng</b>.</div>`;
  const ALL=D.C.map(o=>({o,a:alerts(o)}));
  /* ---------- TỔNG QUAN ---------- */
  const ovOpt=Object.entries(MT).map(([k,v])=>`<option value="${k}" ${k===ovM?'selected':''}>${v.l}</option>`).join('');
  const ovL=[...D.C].filter(o=>o[ovM]!=null).sort((a,b)=>b[ovM]-a[ovM]),mxv=Math.max(1e-9,...ovL.map(o=>o[ovM]));
  const ovBars=ovL.map((o,i)=>`<div class="hb" style="grid-template-columns:24px 140px 1fr 90px;cursor:pointer" onclick="openC('${esc(o.cqv)}')">${md(i)}<b style="color:var(--hd)">${esc(o.cqv)}</b>${bar(MT[ovM].ty==='p'?o[ovM]:o[ovM]/mxv,thr(ovM),MT[ovM].ty==='p'?null:'#2878B9')}<b class="${MT[ovM].ty==='p'?cl(o[ovM],thr(ovM)):''}">${vf(ovM,o[ovM])} ${PREV?dch(ovM,o,pC(o.cqv)):''}</b></div>`).join('');
  const cqCards=`<div class="cqg">${ALL.map(({o,a})=>`<div class="card cqc" onclick="openC('${esc(o.cqv)}')"><h4>${esc(o.cqv)}</h4><small class="muted">${o.n} BĐT/TT/TP · DT bán chéo ${f1(o.thTr)} trđ</small>
-  <div class="hb" style="grid-template-columns:84px 1fr 52px;margin:8px 0 2px"><span>% Điểm bán</span>${bar(o.pP,TH.ds)}<b class="${cl(o.pP,TH.ds)}">${pc(o.pP)}</b></div><div class="hb" style="grid-template-columns:84px 1fr 52px;margin:2px 0"><span>% KH BC</span>${bar(o.bKH,TH.bc)}<b class="${cl(o.bKH,TH.bc)}">${pc(o.bKH)}</b></div><div class="hb" style="grid-template-columns:84px 1fr 52px;margin:2px 0"><span>% NVKD HĐ</span>${bar(o.hN)}<b class="${cl(o.hN)}">${pc(o.hN)}</b></div>
+  <div class="hb" style="grid-template-columns:84px 1fr 52px;margin:8px 0 2px"><span>% Điểm bán</span>${bar(o.pP,TH.ds)}<b class="${cl(o.pP,TH.ds)}">${pc(o.pP)}</b></div><div class="hb" style="grid-template-columns:84px 1fr 52px;margin:2px 0"><span>% KH BC</span>${bar(o.bKH,TH.bc)}<b class="${cl(o.bKH,TH.bc)}">${pc(o.bKH)}</b></div><div class="hb" style="grid-template-columns:84px 1fr 52px;margin:2px 0"><span>% NVKD HĐ</span>${bar(o.hN)}<b class="${cl(o.hN)}">${pc(o.hN)}</b></div><div class="hb" style="grid-template-columns:84px 1fr 52px;margin:2px 0"><span>% ĐB CAS</span>${bar(o.cP,TH.cas)}<b class="${cl(o.cP,TH.cas)}">${pc(o.cP)}</b></div>
   <div class="al">${tags(a)}</div></div>`).join('')}</div>`;
  const best=k=>[...D.C].filter(o=>o[k]!=null).sort((a,b)=>b[k]-a[k]);
  const ndShort=C('Nhận định điều hành',`<div class="nd1"><span class="ni">${svgI('up')}</span><div><b>Điểm sáng</b><br>Dsale dẫn đầu: <b>${esc(best('pP')[0].cqv)}</b> (${pc(best('pP')[0].pP)} điểm bán được CS). Bán chéo dẫn đầu % KH: <b>${esc(best('bKH')[0].cqv)}</b> (${pc(best('bKH')[0].bKH)}); DT toàn mạng ${f1(Tt.thTr)} trđ, ${pc(Tt.bCK)} so cùng kỳ tháng trước.</div></div>
@@ -425,16 +435,25 @@ function render(){const A=$('#app');
   +`<div class="r5">${C('So sánh CQV – lực lượng có hoạt động bán',mbars([...D.C].sort((a,b)=>b.hN-a.hN),['hN','hG'],o=>o.cqv,['#173F70','#2878B9'])+`<div class="fq" style="margin-top:8px"><b style="color:var(--hd)">NSBM BQ theo CQV (trđ/người/tuần)</b>${[...D.C].sort((a,b)=>b.ns-a.ns).map(o=>{const mx=Math.max(...D.C.map(x=>x.ns||0))||1;return`<div class="hb"><span>${esc(o.cqv)}</span>${bar(o.ns/mx,0,'#F2C75C')}<b>${f2(o.ns)}</b></div>`}).join('')}</div>`,'',GR.hd[1],'bars')}
   ${C('Top 10 đơn vị NSBM cao nhất',T(['#','Đơn vị','CQV','LLBH','NSBM'],nsTop.slice(0,10).map((u,i)=>`<tr class="q" onclick="openU(${u.code})"><td>${md(i)}</td><td class="l"><b>${esc(u.name)}</b></td><td class="l">${esc(u.cqv)}</td><td>${fmt(u.nvkd+u.gdxH)}</td><td><b>${f2(u.ns)}</b></td></tr>`)),lk('xep-hang','Xếp hạng →'),AC.gr,'trophy')}</div>
   <div class="full">${C('Hoạt động bán theo CQV',cqT('hd',Tt),'',GR.hd[1],'grid')}</div><div class="card full">${uTools('hd')}<div id="ut-hd">${uT('hd')}</div></div>`;
- /* ---------- XẾP HẠNG: 8 CQV theo 4 mảng ---------- */
+ /* ---------- PHÁT SINH DT TRÊN CAS ---------- */
+ const cBest=[...D.C].filter(o=>o.cP!=null).sort((a,b)=>b.cP-a.cP),cLowU=D.L.filter(u=>u.has.cas&&u.cP!=null).sort((a,b)=>a.cP-b.cP).slice(0,10);
+ const casPage=(D.cas?'':'<div class="warn" style="margin-bottom:14px">File nguồn kỳ này chưa có sheet <b>Casreport</b> – chưa có số liệu phát sinh DT trên CAS.</div>')
+  +k4([[GR.cas[1],'cash','Điểm bán PSDT trên CAS',fmt(Tt.casPU)+' / '+fmt(Tt.casP),`Tỷ lệ <b class="${cl(Tt.cP,TH.cas)}">${pc(Tt.cP)}</b> ${dch('cP',Tt,Q)}`],[GR.cas[1],'people','User PSDT trên CAS',fmt(Tt.casU)+' / '+fmt(Tt.casL),`Tỷ lệ <b class="${cl(Tt.cU,TH.cas)}">${pc(Tt.cU)}</b> ${dch('cU',Tt,Q)}`],['#D9534F','warn','Chưa phát sinh DT',fmt(Tt.casP-Tt.casPU)+' <small>điểm</small>',fmt(Tt.casL-Tt.casU)+' LLBH chưa có giao dịch trên CAS'],['#F2C75C','trophy','Dẫn đầu % điểm bán PSDT',esc(cBest[0]?cBest[0].cqv:'—'),cBest[0]?pc(cBest[0].cP)+' · '+fmt(cBest[0].casPU)+'/'+fmt(cBest[0].casP)+' điểm':'']])
+  +`<div class="r5">${C('So sánh CQV – phát sinh DT trên CAS',mbars([...D.C].sort((a,b)=>(b.cP||0)-(a.cP||0)),['cP','cU'],o=>o.cqv,['#7B5CD6','#B9A6F0']),'',GR.cas[1],'bars')}
+  ${C('10 đơn vị có % điểm bán PSDT thấp nhất',T(['#','Đơn vị','CQV','ĐB PSDT','% ĐB PSDT','% User'],cLowU.map((u,i)=>`<tr class="q" onclick="openU(${u.code})"><td class="l">${i+1}</td><td class="l"><b>${esc(u.name)}</b></td><td class="l">${esc(u.cqv)}</td><td>${fmt(u.casPU)}/${fmt(u.casP)}</td><td>${pr(u.cP,TH.cas)}</td><td class="${cl(u.cU,TH.cas)}"><b>${pc(u.cU)}</b></td></tr>`),'',3),'',AC.rd,'low')}</div>
+  <div class="full">${C('Phát sinh DT trên CAS theo CQV',cqT('cas',Tt),'',GR.cas[1],'grid')}</div><div class="card full">${uTools('cas')}<div id="ut-cas">${uT('cas')}</div></div>`;
+ /* ---------- XẾP HẠNG: 8 CQV theo 5 mảng ---------- */
  const FR={pP:o=>fmt(o.ptC)+'/'+fmt(o.act)+' điểm',pG:o=>fmt(o.gdxC)+'/'+fmt(o.gdx)+' GĐX',bKH:o=>tr(o.thDT)+'/'+tr(o.khDT)+' trđ',bNV:o=>fmt(o.thNV)+'/'+fmt(o.khNV)+' LLBH',bCO:o=>fmt(o.thCO)+'/'+fmt(o.khCO)+' cơ hội',bCK:o=>tr(o.thDT)+'/'+tr(o.ckDT)+' trđ',
-  oDT:o=>f1(o.odT)+'/'+f1(o.odK)+' trđ',oLS:o=>fmt(o.lsT)+'/'+fmt(o.lsK)+' buổi',oLB:o=>fmt(o.lbT)+'/'+fmt(o.lbK)+' BĐX',oLN:o=>fmt(o.lnT)+'/'+fmt(o.lnK)+' NV',hN:o=>fmt(o.nvA)+'/'+fmt(o.nvkd)+' NVKD',hG:o=>fmt(o.gdxA)+'/'+fmt(o.gdxH)+' GĐX',ns:o=>f1(o.nsS)+' trđ / '+fmt(o.nsN)+' LLBH'};
- const RKO={ds:['pP','pG'],bc:['bKH','bNV','bCO','bCK'],ol:['oDT','oLS','oLB','oLN'],hd:['hN','hG','ns']};
+  oDT:o=>f1(o.odT)+'/'+f1(o.odK)+' trđ',oLS:o=>fmt(o.lsT)+'/'+fmt(o.lsK)+' buổi',oLB:o=>fmt(o.lbT)+'/'+fmt(o.lbK)+' BĐX',oLN:o=>fmt(o.lnT)+'/'+fmt(o.lnK)+' NV',hN:o=>fmt(o.nvA)+'/'+fmt(o.nvkd)+' NVKD',hG:o=>fmt(o.gdxA)+'/'+fmt(o.gdxH)+' GĐX',cP:o=>fmt(o.casPU)+'/'+fmt(o.casP)+' điểm',cU:o=>fmt(o.casU)+'/'+fmt(o.casL)+' user',ns:o=>f1(o.nsS)+' trđ / '+fmt(o.nsN)+' LLBH'};
+ const RKO={ds:['pP','pG'],bc:['bKH','bNV','bCO','bCK'],ol:['oDT','oLS','oLB','oLN'],hd:['hN','hG','ns'],cas:['cP','cU']};
  const rkCard=g=>{const k=RKG[g],L=[...D.C].sort((a,b)=>(b[k]??-1e9)-(a[k]??-1e9)||vn(a.cqv,b.cqv)),mx=Math.max(1e-9,...L.map(o=>o[k]||0)),isP=MT[k].ty==='p';
   const sel=`<select onchange="RKG.${g}=this.value;render()" style="padding:4px 8px;font-size:12px;max-width:210px">${RKO[g].map(x=>`<option value="${x}" ${x===k?'selected':''}>${MT[x].l}</option>`).join('')}</select>`;
   const rows=L.map((o,i)=>{const v=o[k],c=isP?cl(v,thr(k)):'',pv=PREV?dch(k,o,pC(o.cqv)):'';return`<div class="rkr" onclick="openC('${esc(o.cqv)}')">${md(i)}<div class="rkn"><b>${esc(o.cqv)}</b><small>${FR[k]?FR[k](o):''}${pv?' · '+pv:''}</small></div>${bar(isP?Math.min(1,v||0):(v||0)/mx,thr(k),isP?null:GR[g][1])}<b class="rkv ${c}">${v==null?'—':vf(k,v)}</b></div>`}).join('');
   const t=D.T[k];return C(GR[g][0]+' – '+MT[k].s,rows+`<div class="rkr tot"><span></span><div class="rkn"><b>Toàn mạng</b><small>${FR[k]?FR[k](D.T):''}</small></div>${bar(isP?Math.min(1,t||0):(t||0)/mx,thr(k),isP?null:GR[g][1])}<b class="rkv ${isP?cl(t,thr(k)):''}">${vf(k,t)}</b></div>`,sel,GR[g][1],GR[g][2])};
- const rkPage=`<div class="note" style="margin-bottom:0">Xếp hạng 8 CQV theo tỷ lệ hoàn thành, từ cao xuống thấp. Chọn chỉ tiêu ở góc phải mỗi bảng · bấm vào CQV để xem chi tiết.<span style="float:right"><a href="#" onclick="xlR();return false">Xuất Excel</a></span></div>
-  <div class="r5">${rkCard('ds')}${rkCard('bc')}</div><div class="r5">${rkCard('ol')}${rkCard('hd')}</div>
+ const rkMx=()=>{const gs=['ds','bc','ol','hd','cas'],M2=D.C.map(o=>{const r=gs.map(g=>{const x=rankC(RKG[g],o.cqv);return x?x[0]:null}),v=r.filter(x=>x!=null);return{o,r,a:v.length?v.reduce((s,x)=>s+x,0)/v.length:99}}).sort((a,b)=>a.a-b.a);
+  return C('Tổng hợp thứ hạng 5 mảng',`<div class="wrap"><table><thead><tr><th class="l">#</th><th class="l">CQV</th>${gs.map(g=>`<th style="text-align:center;color:${GR[g][1]}">${GR[g][0].replace('Phát sinh DT trên CAS','CAS').replace('Triển khai online','Online')}</th>`).join('')}<th>Hạng TB</th></tr></thead><tbody>${M2.map((x,i)=>`<tr class="q" onclick="openC('${esc(x.o.cqv)}')"><td class="l">${md(i)}</td><td class="l"><b>${esc(x.o.cqv)}</b></td>${x.r.map(v=>`<td style="text-align:center">${v==null?'—':`<span class="md ${v<=3?'m'+v:''}">${v}</span>`}</td>`).join('')}<td><b>${f1(x.a)}</b></td></tr>`).join('')}</tbody></table></div><p class="muted" style="margin:10px 0 0;font-size:12px">Thứ hạng theo chỉ tiêu đang chọn ở từng bảng; Hạng TB = bình quân 5 thứ hạng.</p>`,'',AC.nv,'trophy')};
+ const rkPage=`<div class="note" style="margin-bottom:0">Xếp hạng 8 CQV theo tỷ lệ hoàn thành của 5 mảng, từ cao xuống thấp. Chọn chỉ tiêu ở góc phải mỗi bảng · bấm vào CQV để xem chi tiết.<span style="float:right"><a href="#" onclick="xlR();return false">Xuất Excel</a></span></div>
+  <div class="r5">${rkCard('ds')}${rkCard('bc')}</div><div class="r5">${rkCard('ol')}${rkCard('hd')}</div><div class="r5">${rkCard('cas')}${rkMx()}</div>
   <div class="full">${C('Bảng điều hành đầy đủ theo BĐT/TT/TP',score(D.L,'u','sc2',Tt),'',AC.nv,'grid')}</div>`;
  /* ---------- NHẬN ĐỊNH ---------- */
  const Lu=a=>`<ul class="ins">${a.filter(Boolean).join('')}</ul>`;
@@ -442,15 +461,17 @@ function render(){const A=$('#app');
  const ndPage=`<div class="r5" style="margin-top:0">${C('Điểm sáng',Lu([`<li>Dsale: <b>${fmt(Tt.ptC)}</b>/${fmt(Tt.act)} điểm bán được chăm sóc (<b>${pc(Tt.pP)}</b>)${dch('pP',Tt,Q,1)?', '+dch('pP',Tt,Q,1):''}; ${fmt(Tt.gdxC)}/${fmt(Tt.gdx)} GĐX/TNBH thực hiện (${pc(Tt.pG)}). Dẫn đầu: ${best('pP').slice(0,2).map(o=>`<b>${esc(o.cqv)}</b> (${pc(o.pP)})`).join(', ')}.</li>`,
    `<li>Bán chéo: DT <b>${f1(Tt.thTr)} trđ</b>, bằng <b>${pc(Tt.bCK)}</b> cùng kỳ tháng trước; ${fmt(Tt.thCO)} cơ hội chốt thắng. CQV có % KH cao nhất: <b>${esc(best('bKH')[0].cqv)}</b> (${pc(best('bKH')[0].bKH)}).</li>`,
    `<li>Hỗ trợ phát: đã hỗ trợ <b>${fmt(Tt.htD)}/${fmt(Tt.htP)}</b> sự vụ (${pc(Tt.htR)}).</li>`,
+   D.cas?`<li>Phát sinh DT trên CAS: <b>${fmt(Tt.casPU)}</b>/${fmt(Tt.casP)} điểm bán (<b>${pc(Tt.cP)}</b>) và ${fmt(Tt.casU)}/${fmt(Tt.casL)} user (${pc(Tt.cU)}); dẫn đầu: ${cBest.slice(0,2).map(o=>`<b>${esc(o.cqv)}</b> (${pc(o.cP)})`).join(', ')}.</li>`:'',
    `<li>Hoạt động bán: ${fmt(Tt.nvA+Tt.gdxA)}/${fmt(Tt.nvkd+Tt.gdxH)} LLBH có hoạt động bán trên CRM; NSBM cao nhất: ${nsTop.slice(0,3).map(u=>`<b>${esc(u.name)}</b> (${f2(u.ns)})`).join(', ')}.</li>`]),'',AC.gr,'up')}
   ${C('Cần tập trung thúc đẩy',Lu([`<li>Dsale thấp nhất (% điểm bán): ${wst('pP').slice(0,3).map(o=>`<b class="bd">${esc(o.cqv)}</b> (${pc(o.pP)})`).join(', ')}. ${Tt.zDs?`<b>${Tt.zDs}</b> đơn vị chưa phát sinh: ${D.L.filter(u=>u.zDs).map(u=>esc(u.name)).join(', ')}.`:''}</li>`,
    `<li>Bán chéo: toàn mạng mới đạt <b class="${cl(Tt.bKH,TH.bc)}">${pc(Tt.bKH)}</b> KH DT tháng; ${D.C.filter(o=>o.bKH<TH.bc).length}/${D.C.length} CQV dưới ngưỡng ${pc(TH.bc)}. LLBH thực hiện chỉ ${pc(Tt.bNV)} KH.</li>`,
    `<li>Triển khai online: DT ${f1(Tt.odT)}/${f1(Tt.odK)} trđ (${pc(Tt.oDT)}); <b>${Tt.zOl}</b>/${Tt.n} đơn vị chưa có kết quả.</li>`,
    Tt.htN?`<li>Hỗ trợ phát: còn <b>${fmt(Tt.htN)}</b> sự vụ chưa hỗ trợ (${D.C.filter(o=>o.htN).map(o=>esc(o.cqv)).join(', ')}).</li>`:'',
-   `<li>Hoạt động bán: ${pc(Tt.hN)} NVKD và ${pc(Tt.hG)} GĐX có hoạt động bán trên CRM.</li>`]),'',AC.rd,'warn')}</div>
+   `<li>Hoạt động bán: ${pc(Tt.hN)} NVKD và ${pc(Tt.hG)} GĐX có hoạt động bán trên CRM.</li>`,
+   D.cas?`<li>CAS: còn <b>${fmt(Tt.casP-Tt.casPU)}</b> điểm bán và ${fmt(Tt.casL-Tt.casU)} LLBH chưa phát sinh DT; thấp nhất: ${[...cBest].reverse().slice(0,2).map(o=>`<b class="wn">${esc(o.cqv)}</b> (${pc(o.cP)})`).join(', ')}.</li>`:'']),'',AC.rd,'warn')}</div>
   <div class="full">${C('Đánh giá theo từng CQV',`<div class="wrap"><table><thead><tr><th class="l">CQV</th><th class="l">Điểm mạnh (hạng cao nhất)</th><th class="l">Cảnh báo theo ngưỡng</th><th class="l">Lưu ý trong file nguồn</th></tr></thead><tbody>${ALL.map(({o,a})=>{const st=Object.keys(MT).filter(k=>!['avg','ns','thTr','pB'].includes(k)).map(k=>[k,rankC(k,o.cqv)]).filter(x=>x[1]&&x[1][0]===1).map(x=>MT[x[0]].s);return`<tr class="q" onclick="openC('${esc(o.cqv)}')"><td class="l"><b>${esc(o.cqv)}</b><br><small class="muted">${o.n} đơn vị</small></td><td class="l" style="white-space:normal">${st.length?st.map(s=>`<span class="tag ok">Dẫn đầu ${s}</span>`).join(''):'<span class="muted">—</span>'}</td><td class="l" style="white-space:normal">${tags(a)}</td><td class="l muted" style="white-space:normal">${esc(o.note)||'—'}</td></tr>`}).join('')}</tbody></table></div>`,'',AC.nv,'user')}</div>
   <div class="full">${C('Định hướng hành động',Lu(actions(Tt).map(t=>`<li>${t}</li>`)),'',AC.bl,'bulb')}</div>`;
- A.innerHTML=`<div class="pg" data-p="all">${noteB}</div>`+P('tong-quan','',ovPage)+P('cqv','',cqPage)+P('dsale','Dsale – chăm sóc điểm bán',dsPage)+P('ban-cheo','Bán chéo',bcPage)+P('online','Triển khai kênh online',olPage)+P('ho-tro','Hỗ trợ phát',htPage)+P('hd-ban','Hoạt động bán – năng suất LLBH',hdPage)+P('xep-hang','Xếp hạng',rkPage)+P('nhan-dinh','Nhận định điều hành',ndPage);
+ A.innerHTML=`<div class="pg" data-p="all">${noteB}</div>`+P('tong-quan','',ovPage)+P('cqv','',cqPage)+P('dsale','Dsale – chăm sóc điểm bán',dsPage)+P('ban-cheo','Bán chéo',bcPage)+P('online','Triển khai kênh online',olPage)+P('ho-tro','Hỗ trợ phát',htPage)+P('hd-ban','Hoạt động bán – năng suất LLBH',hdPage)+P('cas','Phát sinh doanh thu trên CAS',casPage)+P('xep-hang','Xếp hạng',rkPage)+P('nhan-dinh','Nhận định điều hành',ndPage);
  $('#bell').textContent=ALL.filter(x=>x.a.some(y=>y[0]==='bd')).length||'';show()}
 function actions(t){const a=[],lowB=D.C.filter(o=>o.pP!=null&&o.pP<TH.ds),lowC=D.C.filter(o=>o.bKH!=null&&o.bKH<TH.bc);
  if(t.zDs)a.push(`Làm việc trực tiếp với <b>${t.zDs}</b> đơn vị chưa phát sinh Dsale để có kế hoạch chăm sóc điểm bán trong tuần.`);
@@ -459,8 +480,9 @@ function actions(t){const a=[],lowB=D.C.filter(o=>o.pP!=null&&o.pP<TH.ds),lowC=D
  if(t.zOl)a.push(`Triển khai kênh online tại <b>${t.zOl}</b> đơn vị chưa có kết quả (livestream, Leads BĐX/nhân viên).`);
  if(t.htN)a.push(`Hoàn tất <b>${fmt(t.htN)}</b> sự vụ hỗ trợ phát còn tồn.`);
  if(t.hN!=null&&t.hN<.5)a.push(`Kích hoạt hoạt động bán trên CRM: còn ${fmt(t.nvkd-t.nvA)} NVKD và ${fmt(t.gdxH-t.gdxA)} GĐX chưa phát sinh.`);
+ if(D.cas&&t.cP!=null&&t.cP<.8){const lw=D.C.filter(o=>o.cP!=null).sort((a,b)=>a.cP-b.cP).slice(0,2);a.push(`Đẩy mạnh phát sinh doanh thu trên CAS tại ${fmt(t.casP-t.casPU)} điểm bán chưa có giao dịch, ưu tiên CQV ${lw.map(o=>'<b>'+esc(o.cqv)+'</b>').join(', ')}.`)}
  if(!a.length)a.push('Duy trì nhịp triển khai hiện tại.');return a}
-const PAGES=['tong-quan','cqv','dsale','ban-cheo','online','ho-tro','hd-ban','xep-hang','nhan-dinh'];
+const PAGES=['tong-quan','cqv','dsale','ban-cheo','online','ho-tro','hd-ban','cas','xep-hang','nhan-dinh'];
 function show(){const h=(location.hash||'').slice(1),ok=PAGES.includes(h)?h:'tong-quan';
  document.querySelectorAll('.pg').forEach(e=>e.hidden=!(e.dataset.p==='all'||e.dataset.p===ok));
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.n===ok))}
@@ -471,13 +493,14 @@ function openU(code){const u=D.L.find(x=>x.code===code);if(!u)return;const p=pU(
  ${sec('ds',row('BĐX được CS',fmt(u.bdxC)+'/'+fmt(u.bdx)+' · '+pc(u.pB),cl(u.pB,TH.ds))+row('Điểm bán được CS',fmt(u.ptC)+'/'+fmt(u.act)+' · '+pc(u.pP),cl(u.pP,TH.ds))+row('GĐX/TNBH thực hiện',fmt(u.gdxC)+'/'+fmt(u.gdx)+' · '+pc(u.pG),cl(u.pG,TH.ds))+row('BQ điểm/NV',f1(u.avg))+(p?row('So kỳ trước (% BĐX)',dch('pB',u,p)||'—'):''))}
  ${sec('bc',row('DT thực hiện',tr(u.thDT)+' trđ')+row('% KH ('+tr(u.khDT)+' trđ)',pc(u.bKH),cl(u.bKH,TH.bc))+row('DT CRM / PayPost',tr(u.thCRM)+' / '+tr(u.thPP))+row('So cùng kỳ tháng trước',pc(u.bCK),cl(u.bCK,1))+row('LLBH TH/KH',fmt(u.thNV)+'/'+fmt(u.khNV))+row('Cơ hội thắng TH/KH',fmt(u.thCO)+'/'+fmt(u.khCO)))}
  ${sec('ol',row('Livestream',fmt(u.lsT)+'/'+fmt(u.lsK))+row('BĐX phát sinh Leads',fmt(u.lbT)+'/'+fmt(u.lbK))+row('NV phát sinh Leads',fmt(u.lnT)+'/'+fmt(u.lnK))+row('DT online (trđ)',f1(u.odT)+'/'+f1(u.odK)+' · '+pc(u.oDT)))}
+ ${u.has.cas?sec('cas',row('Điểm bán PSDT',fmt(u.casPU)+'/'+fmt(u.casP)+' · '+pc(u.cP),cl(u.cP,TH.cas))+row('User PSDT',fmt(u.casU)+'/'+fmt(u.casL)+' · '+pc(u.cU),cl(u.cU,TH.cas))):''}
  ${sec('hd',row('NVKD có HĐ bán',fmt(u.nvA)+'/'+fmt(u.nvkd)+' · '+pc(u.hN),cl(u.hN))+row('GĐX có HĐ bán',fmt(u.gdxA)+'/'+fmt(u.gdxH)+' · '+pc(u.hG),cl(u.hG))+row('Tổng DTBM (trđ)',f1(u.nsS))+row('NSBM (trđ/người/tuần)',f2(u.ns)))}
  <button class="btn" onclick="this.closest('.dlg').remove();openC('${esc(u.cqv)}')">Xem CQV ${esc(u.cqv)} →</button>`,640)}
 
 /* ================== XUẤT EXCEL ================== */
 function xl(sheets,nm){try{const wb=XLSX.utils.book_new();sheets.forEach(([n,d])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(d),n));XLSX.writeFile(wb,nm+'-'+(CURX?CURX.date.replace(/\//g,'-'):'')+'.xlsx');toast('Đã xuất Excel',1)}catch(x){toast('Xuất Excel thất bại',0)}}
 const rowX=(o,cs,lv)=>{const r=lv==='c'?{'CQV':o.cqv,'Số BĐT':o.n}:{'CQV':o.cqv,'Mã':o.code,'Đơn vị':o.full||o.name};cs.forEach(([h,k,ty,k2])=>{r[h]=ty==='tr'?+(o[k]/1e6).toFixed(2):o[k];if(k2)r[h+' KH']=o[k2]});return r};
-const allCols=()=>[].concat(COLS.ds,COLS.bc,COLS.ol,COLS.hd);
+const allCols=()=>[].concat(COLS.ds,COLS.bc,COLS.ol,COLS.hd,COLS.cas);
 function xlU(g){const S=PS[g];xl([[GR[g][0],D.L.filter(u=>!S.cq||u.cqv===S.cq).map(u=>rowX(u,COLS[g],'u'))],['Theo CQV',D.C.map(o=>rowX(o,COLS[g],'c'))]],'ban-tin-cqv-'+g)}
 function xlHT(){xl([['Hỗ trợ phát',D.C.map(o=>rowX(o,COLS.ht,'c'))]],'ban-tin-cqv-ho-tro-phat')}
 function xlC(){const o=D.C.find(x=>x.cqv===cqSel)||D.C[0];xl([['Đơn vị',o.units.map(u=>rowX(u,allCols(),'u'))]],'ban-tin-cqv-'+norm(o.cqv))}
@@ -506,27 +529,28 @@ function drawPoster(key,K){
  x.fillStyle='rgba(23,63,112,.25)';x.fillRect(192,38,2,64);tx('BẢN TIN CQV',212,78,40,NV,'800');tx(cut(isC?'CHUYÊN QUẢN: '+cq.cqv.toUpperCase()+' · '+cq.n+' ĐƠN VỊ':'KẾT QUẢ THỰC HIỆN THEO CQV TOÀN MẠNG',500,18,'700'),213,106,18,'#5A4100','700');
  if(d){const p=d.split('/');rr(W-M-196,30,196,40,20,NV);tx('Tháng '+p[1]+'/'+p[2],W-M-98,58,22,'#F9CF52','800','center');tx('Tuần '+isoW(dv(d))+' · Lũy kế 01/'+p[1]+' - '+p[0]+'/'+p[1],W-M,94,15,NV,'600','right');tx('Cập nhật: '+d,W-M,116,14,'#5A4100','500','right')}
  /* KPI 5 mảng */
- const dp=k=>{const v=dlt(k,S,Q);return v==null?'':'  '+(v>=0?'▲':'▼')+Math.abs(v).toFixed(1).replace('.',',')};
+ const dp=k=>{const v=dlt(k,S,Q);return v==null||Math.abs(v)<.05?'':'  '+(v>=0?'▲':'▼')+Math.abs(v).toFixed(1).replace('.',',')};
  const KP=[['ds','Điểm bán được CS',fmt(S.ptC),'/'+fmt(S.act),'% Điểm bán '+pc(S.pP)+dp('pP'),S.pP,TH.ds,'GĐX thực hiện: '+pc(S.pG)],
   ['bc','DT bán chéo tháng',f1(S.thTr),' trđ','% KH '+pc(S.bKH)+dp('bKH'),S.bKH,TH.bc,'So cùng kỳ: '+pc(S.bCK)],
   ['ol','DT kênh online',f1(S.odT),'/'+fmt(S.odK)+' trđ','% KH '+pc(S.oDT)+dp('oDT'),S.oDT,.25,'Livestream: '+fmt(S.lsT)+'/'+fmt(S.lsK)],
   ['ht','Sự vụ đã hỗ trợ',fmt(S.htD),'/'+fmt(S.htP),S.htP?'Tỉ lệ hỗ trợ '+pc(S.htR):'Chưa phát sinh',S.htR,TH.ht,'Chưa hỗ trợ: '+fmt(S.htN)],
-  ['hd','LLBH có HĐ bán',fmt(S.nvA+S.gdxA),'/'+fmt(S.nvkd+S.gdxH),'% NVKD HĐ '+pc(S.hN)+dp('hN'),S.hN,.25,'NSBM: '+f2(S.ns)+' trđ/ng/tuần']];
- const kw=(CW-4*12)/5,KH=176;let y=164;
- const fit=(t,mw,z,w,mn)=>{x.font=F(w,z);while(x.measureText(t).width>mw&&z>mn){z-=.5;x.font=F(w,z)}return z};
- KP.forEach((k,i)=>{const a=M+i*(kw+12),ac=GR[k[0]][1],iw=kw-32;card(a,y,kw,KH,'',ac);
+  ['hd','LLBH có HĐ bán',fmt(S.nvA+S.gdxA),'/'+fmt(S.nvkd+S.gdxH),'% NVKD HĐ '+pc(S.hN)+dp('hN'),S.hN,.25,'NSBM: '+f2(S.ns)+' trđ/người/tuần'],
+  ['cas','Điểm bán PSDT trên CAS',fmt(S.casPU),'/'+fmt(S.casP),'% điểm bán PSDT '+pc(S.cP)+dp('cP'),S.cP,TH.cas,'User PSDT: '+fmt(S.casU)+'/'+fmt(S.casL)+' · '+pc(S.cU)]];
+ const kw=(CW-2*14)/3,KH=170;let y=164;
+ const y0=y,fit=(t,mw,z,w,mn)=>{x.font=F(w,z);while(x.measureText(t).width>mw&&z>mn){z-=.5;x.font=F(w,z)}return z};
+ KP.forEach((k,i)=>{const a=M+(i%3)*(kw+14),ac=GR[k[0]][1],iw=kw-32;let y=y0+Math.floor(i/3)*(KH+14);card(a,y,kw,KH,'',ac);
   rr(a+16,y+18,8,8,4,ac);tx(cut(GR[k[0]][0].toUpperCase(),iw-14,12.5,'800'),a+30,y+27,12.5,ac,'800');
   tx(cut(k[1],iw,15,'700'),a+16,y+50,15,NV,'700');
-  const z1=fit(k[2],iw*.62,32,'800',22),vw=tx(k[2],a+16,y+92,z1,NV,'800');tx(cut(k[3],iw-vw-4,15,'600'),a+18+vw,y+92,15,T2,'600');
+  const z1=fit(k[2],iw*.6,34,'800',22),vw=tx(k[2],a+16,y+92,z1,NV,'800');tx(cut(k[3],iw-vw-4,15,'600'),a+18+vw,y+92,15,T2,'600');
   tx(cut(k[4],iw,14.5,'700'),a+16,y+118,14.5,k[5]==null?T2:ccx(k[5],k[6]),'700');barC(a+16,y+128,iw,7,k[5]||0,ccx(k[5],k[6]));
   x.fillStyle=LN;x.fillRect(a+16,y+144,iw,1);tx(cut(k[7],iw,12.5,'500'),a+16,y+162,12.5,T2,'500')});
- y+=KH+20;
+ y+=2*KH+14+20;
  /* bảng điều hành – có dải nhóm dịch vụ như dashboard */
- const GC=[['ds',[['pP','% Điểm bán'],['pG','% GĐX']]],['bc',[['thTr','DT (trđ)'],['bKH','% KH']]],['ol',[['oLB','% Leads'],['oDT','% DT']]],['ht',[['htR','% Hỗ trợ']]],['hd',[['hN','% NVKD HĐ'],['ns','NSBM']]]].filter(([g])=>!(isC&&g==='ht'));
- const cols=[].concat(...GC.map(([g,c])=>c.map(z=>[...z,g]))),nw=isC?230:205,X0=M+16+nw,cw=(CW-32-nw)/cols.length,RH=48;
+ const GC=[['ds',[['pP','% Điểm bán'],['pG','% GĐX']]],['bc',[['thTr','DT (trđ)'],['bKH','% KH']]],['ol',[['oLB','% Leads'],['oDT','% DT']]],['ht',[['htR','% Hỗ trợ']]],['hd',[['hN','% NVKD HĐ'],['ns','NSBM']]],['cas',[['cP','% ĐB PSDT'],['cU','% User']]]].filter(([g])=>!(isC&&g==='ht'));
+ const cols=[].concat(...GC.map(([g,c])=>c.map(z=>[...z,g]))),nw=isC?210:185,X0=M+16+nw,cw=(CW-32-nw)/cols.length,RH=48;
  const tb=card(M,y,CW,56+12+30+34+(rows.length+1)*RH+12,isC?'Bảng điều hành các đơn vị của CQV':'Bảng điều hành theo CQV',NV);let ty=tb+12;
  /* dải nhóm */
- let j0=0;GC.forEach(([g,c])=>{const a=X0+cw*j0+2,w=cw*c.length-4;rr(a,ty,w,28,8,GR[g][1]);let lb=GR[g][0].toUpperCase(),z=fit(lb,w-12,13,'800',10);if(z<12){lb=lb.split(' ').slice(0,2).join(' ');z=fit(lb,w-12,13,'800',10)}tx(lb,a+w/2,ty+19,z,'#FFFFFF','800','center');j0+=c.length});
+ let j0=0;GC.forEach(([g,c])=>{const a=X0+cw*j0+2,w=cw*c.length-4;rr(a,ty,w,28,8,GR[g][1]);let lb=GR[g][0].toUpperCase(),z=fit(lb,w-12,13,'800',10);if(z<12){lb=g==='cas'?'CAS':lb.split(' ').slice(0,2).join(' ');z=fit(lb,w-12,13,'800',10)}tx(lb,a+w/2,ty+19,z,'#FFFFFF','800','center');j0+=c.length});
  ty+=30;tx(isC?'Đơn vị':'CQV',M+24,ty+24,13.5,T2,'700');
  cols.forEach(([k,h,g],j)=>{const z=fit(h,cw-10,13.5,'700',11);tx(h,X0+cw*(j+1)-10,ty+24,z,T2,'700','right')});
  x.fillStyle=LN;x.fillRect(M+16,ty+34,CW-32,1);ty+=40;
@@ -541,11 +565,11 @@ function drawPoster(key,K){
  y=ty+26;
  /* nhận định */
  const ab=isC?alerts(cq):[],lines=isC?[`${cq.n} đơn vị: ${pc(cq.pP)} điểm bán được CS (hạng ${(rankC('pP',cq.cqv)||['—'])[0]}/${D.C.length}); DT bán chéo ${f1(cq.thTr)} trđ, đạt ${pc(cq.bKH)} KH (hạng ${(rankC('bKH',cq.cqv)||['—'])[0]}/${D.C.length}).`,ab.length?'Cảnh báo: '+ab.map(a=>a[1]).join('; ')+'.':'Không có cảnh báo theo ngưỡng.',...(cq.note?['Lưu ý: '+cq.note]:[])]
-  :[`Dsale (% điểm bán) dẫn đầu: ${D.C.filter(o=>o.pP!=null).sort((a,b)=>b.pP-a.pP).slice(0,2).map(o=>o.cqv+' ('+pc(o.pP)+')').join(', ')}; thấp nhất: ${D.C.filter(o=>o.pP!=null).sort((a,b)=>a.pP-b.pP).slice(0,2).map(o=>o.cqv+' ('+pc(o.pP)+')').join(', ')}.`,`Bán chéo đạt ${pc(S.bKH)} KH DT tháng, ${D.C.filter(o=>o.bKH<TH.bc).length}/${D.C.length} CQV dưới ngưỡng ${pc(TH.bc)}.`,`${S.zOl} đơn vị chưa triển khai online; ${S.zDs} đơn vị chưa phát sinh Dsale; còn ${fmt(S.htN)} sự vụ hỗ trợ phát chưa xử lý.`];
+  :[`Dsale (% điểm bán) dẫn đầu: ${D.C.filter(o=>o.pP!=null).sort((a,b)=>b.pP-a.pP).slice(0,2).map(o=>o.cqv+' ('+pc(o.pP)+')').join(', ')}; thấp nhất: ${D.C.filter(o=>o.pP!=null).sort((a,b)=>a.pP-b.pP).slice(0,2).map(o=>o.cqv+' ('+pc(o.pP)+')').join(', ')}.`,`Bán chéo đạt ${pc(S.bKH)} KH DT tháng, ${D.C.filter(o=>o.bKH<TH.bc).length}/${D.C.length} CQV dưới ngưỡng ${pc(TH.bc)}.`,`${S.zOl} đơn vị chưa triển khai online; ${S.zDs} đơn vị chưa phát sinh Dsale; còn ${fmt(S.htN)} sự vụ hỗ trợ phát chưa xử lý.`,...(D.cas?[`Phát sinh DT trên CAS: ${fmt(S.casPU)}/${fmt(S.casP)} điểm bán (${pc(S.cP)}), ${fmt(S.casU)}/${fmt(S.casL)} user (${pc(S.cU)}); cao nhất ${D.C.filter(o=>o.cP!=null).sort((a,b)=>b.cP-a.cP)[0].cqv}, thấp nhất ${D.C.filter(o=>o.cP!=null).sort((a,b)=>a.cP-b.cP)[0].cqv}.`]:[])];
  const acts=isC?[]:actions(S).slice(0,2).map(t=>t.replace(/<[^>]+>/g,''));
  const startY=y;x.save();x.globalAlpha=0;let hh=56+20;[...lines,...acts].forEach(t=>{hh+=wrap(t,0,-9999,CW-70,17,TX,'500',25)*25+10});x.restore();hh+=acts.length?30:0;
  const ny0=card(M,startY,CW,hh,'Nhận định điều hành',AC.bl)+34;let ny=ny0;
- lines.forEach((t,i)=>{x.beginPath();x.arc(M+26,ny-6,5,0,7);x.fillStyle=['#2E9A66','#D9534F','#E8912D'][i%3];x.fill();ny+=wrap(t,M+42,ny,CW-70,17,TX,'500',25)*25+10});
+ lines.forEach((t,i)=>{x.beginPath();x.arc(M+26,ny-6,5,0,7);x.fillStyle=['#2E9A66','#D9534F','#E8912D','#7B5CD6'][i%4];x.fill();ny+=wrap(t,M+42,ny,CW-70,17,TX,'500',25)*25+10});
  if(acts.length){tx('Định hướng hành động',M+42,ny+4,16,'#2878B9','800');ny+=30;acts.forEach(t=>{x.beginPath();x.arc(M+26,ny-6,5,0,7);x.fillStyle='#2878B9';x.fill();ny+=wrap(t,M+42,ny,CW-70,17,TX,'500',25)*25+10})}
  y=startY+hh+20;
  /* footer + cắt */
